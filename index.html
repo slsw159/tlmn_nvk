@@ -29,6 +29,7 @@
       --blue-grad: linear-gradient(180deg, #5CE1E6 0%, #1C8ADB 100%);
       --green-grad: linear-gradient(180deg, #7ED957 0%, #2E9E3B 100%);
       --red-grad: linear-gradient(180deg, #FF7575 0%, #D92626 100%);
+      --dark-grad: linear-gradient(180deg, #495057 0%, #212529 100%);
     }
 
     * {
@@ -352,6 +353,7 @@
       justify-content: space-between;
       align-items: center;
       z-index: 20;
+      gap: 8px;
     }
 
     .room-pill {
@@ -376,25 +378,29 @@
 
     .top-bar-btns {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .btn-mini {
       border: 2px solid #fff;
       border-radius: 14px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-family: var(--font-main);
       font-weight: 800;
       font-size: 12px;
       color: #fff;
       cursor: pointer;
       box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+      transition: opacity 0.15s;
     }
 
     .btn-mini.gold { background: var(--gold-grad); color: #5A2D00; }
     .btn-mini.blue { background: var(--blue-grad); }
     .btn-mini.danger { background: var(--red-grad); }
+    .btn-mini.dark { background: var(--dark-grad); }
+    .btn-mini.disabled-btn { opacity: 0.48; }
 
     /* ==================== 4 VỊ TRÍ NGƯỜI CHƠI ==================== */
     .player-seat {
@@ -1062,7 +1068,8 @@
       <div class="top-bar-btns">
         <button class="btn-mini blue" onclick="openHistoryLog()">📜 Lịch sử</button>
         <button class="btn-mini gold" id="btn-host-summary" onclick="hostOpenFinalSummary()" style="display:none;">🏆 Tổng Kết</button>
-        <button class="btn-mini danger" onclick="leaveRoom()">🚪 Thoát</button>
+        <button class="btn-mini dark" id="btn-host-close-room" onclick="hostCloseRoom()" style="display:none;">🔒 Đóng Phòng</button>
+        <button class="btn-mini danger" id="btn-leave-room" onclick="leaveRoom()">🚪 Thoát</button>
       </div>
     </div>
 
@@ -1236,6 +1243,10 @@
 
     let selectedBet = { nhi: 5, nhat: 10, isCustom: false };
 
+    function isRoundActiveStatus(status) {
+      return status === 'playing' || status === 'select_cutter' || status === 'cutting';
+    }
+
     function buildRoomObject(code, hostUid, nhi, nhat, hostProfile) {
       const roomCode = String(code).trim();
       const players = {};
@@ -1255,6 +1266,7 @@
         hostUid: hostUid || 'system_999999',
         bet: { nhi: Number(nhi) || 5, nhat: Number(nhat) || 10 },
         status: 'waiting',
+        closedByHost: false,
         hasHadWhiteWin: false,
         turnUid: hostUid || null,
         lastPlay: null,
@@ -1750,7 +1762,7 @@
       return { total, reasons };
     }
 
-    // ==================== 3. ĐỒNG BỘ PHÒNG & KINH BÀI / CHIA CHIỀU PHẢI ====================
+    // ==================== 3. ĐỒNG BỘ PHÒNG, RỜI PHÒNG & ĐÓNG PHÒNG ====================
     let currentRoomId = null;
     let roomRef = null;
     let roomState = null;
@@ -1774,6 +1786,20 @@
       }
     }
 
+    function returnToLobbyUI(msg) {
+      if (roomRef) {
+        roomRef.off();
+        roomRef = null;
+      }
+      currentRoomId = null;
+      roomState = null;
+      selectedCardIds.clear();
+      whiteWinSelectMode = false;
+      document.getElementById('screen-game').style.display = 'none';
+      document.getElementById('screen-lobby').style.display = 'flex';
+      if (msg) showToast(msg);
+    }
+
     function subscribeRoom(id) {
       const cleanId = String(id).trim();
       if (roomRef) {
@@ -1785,16 +1811,8 @@
         roomRef = db.ref('rooms/' + cleanId);
         roomRef.on('value', snap => {
           const val = snap.val();
-          if (!val) {
-            if (cleanId === DEFAULT_TEST_ROOM_ID) {
-              const freshTest = buildRoomObject(DEFAULT_TEST_ROOM_ID, myProfile.uid, 5, 10, myProfile);
-              roomState = freshTest;
-              db.ref('rooms/' + DEFAULT_TEST_ROOM_ID).set(freshTest);
-              renderRoom(freshTest);
-              return;
-            }
-            showToast('Phòng không tồn tại hoặc đã đóng!');
-            leaveRoom(true);
+          if (!val || val.closedByHost) {
+            returnToLobbyUI('Chủ phòng đã đóng phòng!');
             return;
           }
           roomState = val;
@@ -1804,7 +1822,9 @@
         if (!localRooms[cleanId] && cleanId === DEFAULT_TEST_ROOM_ID) {
           localRooms[cleanId] = buildRoomObject(DEFAULT_TEST_ROOM_ID, myProfile.uid, 5, 10, myProfile);
         }
-        if (!localRooms[cleanId]) return showToast('Không tìm thấy phòng!');
+        if (!localRooms[cleanId] || localRooms[cleanId].closedByHost) {
+          return returnToLobbyUI('Phòng đã đóng hoặc không tồn tại!');
+        }
         roomState = localRooms[cleanId];
         renderRoom(roomState);
       }
@@ -1860,7 +1880,7 @@
         rRef.once('value').then(async snap => {
           let targetRoom = snap.val();
 
-          if (!targetRoom) {
+          if (!targetRoom || targetRoom.closedByHost) {
             if (code === DEFAULT_TEST_ROOM_ID) {
               targetRoom = buildRoomObject(DEFAULT_TEST_ROOM_ID, myProfile.uid, 5, 10, myProfile);
               await rRef.set(targetRoom);
@@ -1897,10 +1917,10 @@
         });
       } else {
         let targetRoom = localRooms[code] ? JSON.parse(JSON.stringify(localRooms[code])) : null;
-        if (!targetRoom && code === DEFAULT_TEST_ROOM_ID) {
+        if ((!targetRoom || targetRoom.closedByHost) && code === DEFAULT_TEST_ROOM_ID) {
           targetRoom = buildRoomObject(DEFAULT_TEST_ROOM_ID, myProfile.uid, 5, 10, myProfile);
         }
-        if (!targetRoom) return showToast('Không tìm thấy phòng ' + code);
+        if (!targetRoom || targetRoom.closedByHost) return showToast('Không tìm thấy phòng ' + code);
         targetRoom.players = targetRoom.players || {};
         if (!targetRoom.players[myProfile.uid]) {
           targetRoom.players[myProfile.uid] = myPlayerObj;
@@ -1917,15 +1937,19 @@
     }
 
     function leaveRoom(silent = false) {
-      const leavingId = currentRoomId;
-      if (roomRef) {
-        roomRef.off();
-        roomRef = null;
+      if (roomState && isRoundActiveStatus(roomState.status)) {
+        return showToast('⛔ Ván đấu đang diễn ra, không thể rời phòng lúc này!');
       }
-      if (roomState && leavingId && roomState.players && roomState.players[myProfile.uid]) {
-        const next = JSON.parse(JSON.stringify(roomState));
-        delete next.players[myProfile.uid];
-        if (Object.keys(next.players).length === 0) {
+
+      const leavingId = currentRoomId;
+      const snapshotState = roomState ? JSON.parse(JSON.stringify(roomState)) : null;
+      returnToLobbyUI(silent ? null : 'Đã rời phòng!');
+
+      if (snapshotState && leavingId && snapshotState.players && snapshotState.players[myProfile.uid]) {
+        delete snapshotState.players[myProfile.uid];
+        const remainingUids = Object.keys(snapshotState.players);
+
+        if (remainingUids.length === 0) {
           if (leavingId === DEFAULT_TEST_ROOM_ID) {
             const resetTest = buildRoomObject(DEFAULT_TEST_ROOM_ID, null, 5, 10, null);
             if (db) db.ref('rooms/' + DEFAULT_TEST_ROOM_ID).set(resetTest).catch(() => {});
@@ -1935,19 +1959,41 @@
             delete localRooms[leavingId];
           }
         } else {
-          if (next.hostUid === myProfile.uid) {
-            next.hostUid = Object.keys(next.players)[0];
+          if (snapshotState.hostUid === myProfile.uid) {
+            snapshotState.hostUid = remainingUids[0];
           }
-          if (db) db.ref('rooms/' + leavingId).set(next).catch(() => {});
-          localRooms[leavingId] = JSON.parse(JSON.stringify(next));
+          if (db) db.ref('rooms/' + leavingId).set(snapshotState).catch(() => {});
+          localRooms[leavingId] = JSON.parse(JSON.stringify(snapshotState));
         }
       }
-      currentRoomId = null;
-      roomState = null;
-      selectedCardIds.clear();
-      document.getElementById('screen-game').style.display = 'none';
-      document.getElementById('screen-lobby').style.display = 'flex';
-      if (!silent) showToast('Đã rời phòng!');
+    }
+
+    function hostCloseRoom() {
+      if (!roomState || !currentRoomId) return;
+      if (roomState.hostUid !== myProfile.uid) {
+        return showToast('Chỉ chủ phòng (Host) mới có quyền đóng phòng!');
+      }
+      if (isRoundActiveStatus(roomState.status)) {
+        return showToast('⛔ Ván đấu đang diễn ra, hãy kết thúc ván trước khi đóng phòng!');
+      }
+
+      const closingId = currentRoomId;
+      returnToLobbyUI('Bạn đã đóng phòng ' + closingId);
+
+      if (closingId === DEFAULT_TEST_ROOM_ID) {
+        const resetTest = buildRoomObject(DEFAULT_TEST_ROOM_ID, null, 5, 10, null);
+        if (db) db.ref('rooms/' + DEFAULT_TEST_ROOM_ID).set(resetTest).catch(() => {});
+        localRooms[DEFAULT_TEST_ROOM_ID] = JSON.parse(JSON.stringify(resetTest));
+      } else {
+        if (db) {
+          db.ref('rooms/' + closingId).update({ closedByHost: true }).then(() => {
+            setTimeout(() => {
+              db.ref('rooms/' + closingId).remove().catch(() => {});
+            }, 800);
+          }).catch(() => {});
+        }
+        delete localRooms[closingId];
+      }
     }
 
     function showScreenGame() {
@@ -2083,6 +2129,7 @@
       next.status = 'playing';
       next.turnUid = firstTurnUid;
       next.finishedOrder = [];
+      next.passedUids = [];
       next.pendingDeck = null;
       next.lastAnimTimestamp = Date.now();
       selectedCardIds.clear();
@@ -2090,7 +2137,7 @@
       pushRoomState(next);
     }
 
-    // ==================== 4. TỚI TRẮNG, ĐÁNH BÀI & KẾT TOÁN ====================
+    // ==================== 4. TỚI TRẮNG, ĐÁNH BÀI, BỎ LƯỢT & KẾT TOÁN ====================
     function triggerWhiteWinMode() {
       const me = roomState?.players?.[myProfile.uid];
       if (!me) return;
@@ -2162,10 +2209,12 @@
       const me = roomState.players[myProfile.uid];
       if (!me) return;
 
-      const chosenCards = me.hand.filter(c => selectedCardIds.has(c.id));
+      const chosenCards = (me.hand || []).filter(c => selectedCardIds.has(c.id));
       if (chosenCards.length === 0) return showToast('Hãy chọn lá bài muốn đánh!');
 
       const next = JSON.parse(JSON.stringify(roomState));
+      next.finishedOrder = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
+      next.passedUids = Array.isArray(next.passedUids) ? next.passedUids : [];
       const myNext = next.players[myProfile.uid];
 
       if (whiteWinSelectMode) {
@@ -2176,6 +2225,7 @@
         });
         if (!matched) return showToast('Bài đã chọn chưa khớp bộ Tới Trắng hợp lệ!');
 
+        next.whiteWinDeclarations = next.whiteWinDeclarations || {};
         next.whiteWinDeclarations[myProfile.uid] = {
           code: matched.code,
           label: matched.label,
@@ -2260,7 +2310,7 @@
       }
 
       const chosenSet = new Set(chosenCards.map(c => c.id));
-      myNext.hand = myNext.hand.filter(c => !chosenSet.has(c.id));
+      myNext.hand = (myNext.hand || []).filter(c => !chosenSet.has(c.id));
       myNext.cardsPlayedCount = (myNext.cardsPlayedCount || 0) + chosenCards.length;
       selectedCardIds.clear();
 
@@ -2306,6 +2356,7 @@
           const ngopUids = others.filter(u => (next.players[u].cardsPlayedCount || 0) === 0);
 
           if (ngopUids.length > 0) {
+            next.exposedCards = next.exposedCards || {};
             if (ngopUids.length >= 2) {
               ngopUids.forEach(nUid => {
                 next.exposedCards[nUid] = next.players[nUid].hand;
@@ -2351,17 +2402,33 @@
     }
 
     function playerPass() {
-      if (!roomState || roomState.status !== 'playing' || roomState.turnUid !== myProfile.uid) return;
-      if (!roomState.lastPlay || roomState.lastPlay.uid === myProfile.uid) {
-        return showToast('Bạn đang mở vòng mới, không thể bỏ lượt!');
+      if (!roomState || roomState.status !== 'playing') return;
+      if (roomState.turnUid !== myProfile.uid) {
+        return showToast('Chưa tới lượt của bạn!');
       }
 
       const next = JSON.parse(JSON.stringify(roomState));
+      next.finishedOrder = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
+      next.passedUids = Array.isArray(next.passedUids) ? next.passedUids : [];
+      selectedCardIds.clear();
+      whiteWinSelectMode = false;
+
+      // Trường hợp người chơi đang mở vòng mới (chưa có lastPlay hoặc chính mình là người đánh cuối cùng) mà muốn tự bỏ lượt nhường vòng
+      if (!next.lastPlay || next.lastPlay.uid === myProfile.uid) {
+        const nextLeader = getNextActiveTurn(next, myProfile.uid);
+        next.turnUid = nextLeader;
+        next.lastPlay = null;
+        next.passedUids = [];
+        pushRoomState(next);
+        showToast('Bạn đã nhường lượt mở vòng!');
+        return;
+      }
+
       if (!next.passedUids.includes(myProfile.uid)) {
         next.passedUids.push(myProfile.uid);
       }
 
-      const activePlayers = Object.keys(next.players).filter(u => !next.finishedOrder.includes(u));
+      const activePlayers = Object.keys(next.players || {}).filter(u => !next.finishedOrder.includes(u));
       const nonPassedActive = activePlayers.filter(u => u !== next.lastPlay.uid && !next.passedUids.includes(u));
 
       if (nonPassedActive.length === 0) {
@@ -2381,18 +2448,27 @@
     function getNextActiveTurn(state, fromUid) {
       const uids = Object.keys(state.players || {});
       if (uids.length === 0) return null;
+      const finished = Array.isArray(state.finishedOrder) ? state.finishedOrder : [];
+      const passed = Array.isArray(state.passedUids) ? state.passedUids : [];
       const startIdx = Math.max(0, uids.indexOf(fromUid));
+
       for (let step = 1; step <= uids.length; step++) {
         const candidate = uids[(startIdx + step) % uids.length];
-        const notFinished = !(state.finishedOrder || []).includes(candidate);
-        const notPassed = !(state.passedUids || []).includes(candidate);
-        if (notFinished && notPassed) return candidate;
+        if (!finished.includes(candidate) && !passed.includes(candidate)) {
+          return candidate;
+        }
+      }
+      for (let step = 1; step <= uids.length; step++) {
+        const candidate = uids[(startIdx + step) % uids.length];
+        if (!finished.includes(candidate)) {
+          return candidate;
+        }
       }
       return fromUid;
     }
 
     function settleRankAndFinishRound(next) {
-      const order = next.finishedOrder || [];
+      const order = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
       const bet = next.bet;
       next.logs = next.logs || [];
       next.exposedCards = next.exposedCards || {};
@@ -2458,9 +2534,18 @@
         showBigComboBanner(w.title, w.sub, 'white_win');
       }
 
+      const isHost = state.hostUid === myProfile.uid;
+      const roundActive = isRoundActiveStatus(state.status);
+
       document.getElementById('display-room-id').innerText = state.id || DEFAULT_TEST_ROOM_ID;
       document.getElementById('watermark-bet').innerText = `Mức cược: Nhì ${state.bet.nhi}K • Nhất ${state.bet.nhat}K`;
-      document.getElementById('btn-host-summary').style.display = (state.hostUid === myProfile.uid) ? 'inline-block' : 'none';
+      document.getElementById('btn-host-summary').style.display = isHost ? 'inline-block' : 'none';
+      document.getElementById('btn-host-close-room').style.display = isHost ? 'inline-block' : 'none';
+
+      const btnLeave = document.getElementById('btn-leave-room');
+      const btnCloseRoom = document.getElementById('btn-host-close-room');
+      if (btnLeave) btnLeave.classList.toggle('disabled-btn', roundActive);
+      if (btnCloseRoom) btnCloseRoom.classList.toggle('disabled-btn', roundActive);
 
       const uids = Object.keys(state.players || {});
       const myIdx = Math.max(0, uids.indexOf(myProfile.uid));
@@ -2470,6 +2555,9 @@
         uids.length >= 3 ? uids[(myIdx + 2) % uids.length] : null,
         uids.length >= 4 ? uids[(myIdx + 3) % uids.length] : null
       ];
+
+      const finishedArr = Array.isArray(state.finishedOrder) ? state.finishedOrder : [];
+      const passedArr = Array.isArray(state.passedUids) ? state.passedUids : [];
 
       [0, 1, 2, 3].forEach(seatPos => {
         const el = document.getElementById('seat-' + seatPos);
@@ -2481,10 +2569,10 @@
 
         const p = state.players[u];
         const isTurn = state.status === 'playing' && state.turnUid === u;
-        const isHost = state.hostUid === u;
-        const rankIdx = (state.finishedOrder || []).indexOf(u);
+        const seatIsHost = state.hostUid === u;
+        const rankIdx = finishedArr.indexOf(u);
         const rankText = rankIdx >= 0 ? `Hạng ${rankIdx + 1}` : '';
-        const isPassed = (state.passedUids || []).includes(u);
+        const isPassed = passedArr.includes(u);
         const scoreClass = p.score > 0 ? 'positive' : (p.score < 0 ? 'negative' : '');
 
         const draftVal = p.draftDelta || 0;
@@ -2508,7 +2596,7 @@
             ${rankText ? `<span class="rank-tag">${rankText}</span>` : ''}
             <div class="seat-avatar">
               ${p.avatar}
-              ${isHost ? `<span class="host-crown">👑</span>` : ''}
+              ${seatIsHost ? `<span class="host-crown">👑</span>` : ''}
             </div>
             <div class="seat-meta">
               <span class="seat-name">${p.name}</span>
@@ -2581,8 +2669,8 @@
           : 'Nhấn "Bắt Đầu Ván Mới" để chia bài';
       }
 
-      const prevWinnerUid = (state.finishedOrder && state.finishedOrder.length > 0 && state.players[state.finishedOrder[0]])
-        ? state.finishedOrder[0]
+      const prevWinnerUid = (finishedArr.length > 0 && state.players[finishedArr[0]])
+        ? finishedArr[0]
         : null;
       const canStartNext = prevWinnerUid ? (prevWinnerUid === myProfile.uid) : (state.hostUid === myProfile.uid);
       const isMyTurn = state.status === 'playing' && state.turnUid === myProfile.uid;
@@ -2603,7 +2691,7 @@
       }
 
       document.getElementById('btn-play').style.display = (isMyTurn || whiteWinSelectMode) ? 'inline-block' : 'none';
-      document.getElementById('btn-pass').style.display = (isMyTurn && state.lastPlay && state.lastPlay.uid !== myProfile.uid) ? 'inline-block' : 'none';
+      document.getElementById('btn-pass').style.display = isMyTurn ? 'inline-block' : 'none';
 
       const me = state.players[myProfile.uid];
       const myWhiteWins = state.status === 'playing' && me ? detectWhiteWins(me.hand, !state.hasHadWhiteWin) : [];
