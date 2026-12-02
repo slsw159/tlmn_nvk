@@ -4,27 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Tiến Lên Miền Nam - Phòng Riêng</title>
-  <!-- Cấu hình Add to Home Screen cho iOS Safari & PWA -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Tiến Lên Tết" />
-  <meta name="theme-color" content="#C91818" />
-  <title>Tiến Lên Miền Nam</title>
 
-  <!-- PWA / Add to Home Screen cho iOS & Android -->
+  <!-- iOS Safari & Add to Home Screen -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tiến Lên" />
   <meta name="theme-color" content="#C91818" />
-
-  <!-- Dẫn logo từ file icon-tlmn.png cùng thư mục -->
   <link rel="apple-touch-icon" href="./icon-tlmn.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-tlmn.png" />
   <link rel="icon" type="image/png" href="./icon-tlmn.png" />
-
-  <!-- Icon hiển thị khi thêm vào Màn hình chính (có thể đổi sang URL ảnh .png/.jpg của bạn) -->
-  <link rel="apple-touch-icon" href="https://em-content.zobj.net/source/apple/391/red-envelope_1f9e7.png" />
-  <link rel="icon" type="image/png" href="https://em-content.zobj.net/source/apple/391/red-envelope_1f9e7.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1049,7 +1036,7 @@
           <div class="mode-card-icon">🧧</div>
           <div>
             <div class="mode-card-title">Vào Bàn</div>
-            <div class="mode-card-sub">Nhập mã ID phòng</div>
+            <div class="mode-card-sub">ID test: 999999</div>
           </div>
         </div>
       </div>
@@ -1068,7 +1055,7 @@
     <div class="game-top-bar">
       <div class="room-pill" onclick="copyRoomId()">
         <span>ID Phòng:</span>
-        <span class="room-id-code" id="display-room-id">000000</span>
+        <span class="room-id-code" id="display-room-id">999999</span>
         <span>📋</span>
       </div>
 
@@ -1151,7 +1138,10 @@
   <div class="modal-overlay" id="modal-join">
     <div class="modal-box">
       <div class="modal-title">Nhập Mã ID Phòng</div>
-      <input type="number" id="input-room-id" class="input-field" placeholder="Ví dụ: 482910" style="text-align:center; font-size:20px; letter-spacing:4px;" />
+      <input type="text" inputmode="numeric" id="input-room-id" class="input-field" value="999999" placeholder="Ví dụ: 999999" maxlength="6" style="text-align:center; font-size:20px; letter-spacing:4px;" />
+      <div style="font-size:12px; color:#A5D8FF; text-align:center; margin-bottom:12px; font-weight:700;">
+        Phòng test cố định: <b>999999</b> (luôn khả dụng để vào test nhanh)
+      </div>
       <div style="display:flex; gap:10px; justify-content:center;">
         <button class="btn-game btn-pass" onclick="closeModal('modal-join')">Hủy</button>
         <button class="btn-game btn-play" onclick="joinRoom()">Vào Phòng</button>
@@ -1213,16 +1203,18 @@
 
   <script>
     // ==================== 1. CẤU HÌNH FIREBASE & HỒ SƠ CÁ NHÂN ====================
-const firebaseConfig = {
-  apiKey: "AIzaSyB3NpUplWPaRAUekAQyOYh8pEBf1DUdg5w",
-  authDomain: "tlmn-nvk.firebaseapp.com",
-  databaseURL: "https://tlmn-nvk-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "tlmn-nvk",
-  storageBucket: "tlmn-nvk.firebasestorage.app",
-  messagingSenderId: "874918329485",
-  appId: "1:874918329485:web:894006cfb275a92e1bb6c4",
-  measurementId: "G-9NQMT5Z9HT"
-};
+    const DEFAULT_TEST_ROOM_ID = '999999';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB3NpUplWPaRAUekAQyOYh8pEBf1DUdg5w",
+      authDomain: "tlmn-nvk.firebaseapp.com",
+      databaseURL: "https://tlmn-nvk-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "tlmn-nvk",
+      storageBucket: "tlmn-nvk.firebasestorage.app",
+      messagingSenderId: "874918329485",
+      appId: "1:874918329485:web:894006cfb275a92e1bb6c4",
+      measurementId: "G-9NQMT5Z9HT"
+    };
 
     let db = null;
     try {
@@ -1231,23 +1223,70 @@ const firebaseConfig = {
         db = firebase.database();
       }
     } catch (e) {
-      console.warn("Chưa gắn Firebase, chạy chế độ Test Offline trên Koder.");
+      console.warn("Chưa gắn Firebase, chạy chế độ Test Offline.");
     }
 
-   let myProfile = JSON.parse(localStorage.getItem('tlmn_profile') || 'null') || {};
-if (!myProfile.uid) {
-  myProfile.uid = 'u_' + Math.random().toString(36).substring(2, 9);
-}
-if (!myProfile.name) myProfile.name = 'Người Chơi';
-if (!myProfile.avatar) myProfile.avatar = '🐱';
-localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
+    let myProfile = JSON.parse(localStorage.getItem('tlmn_profile') || 'null') || {};
+    if (!myProfile.uid) {
+      myProfile.uid = 'u_' + Math.random().toString(36).substring(2, 9);
+    }
+    if (!myProfile.name) myProfile.name = 'Người Chơi';
+    if (!myProfile.avatar) myProfile.avatar = '🐱';
+    localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
 
     let selectedBet = { nhi: 5, nhat: 10, isCustom: false };
+
+    function buildRoomObject(code, hostUid, nhi, nhat, hostProfile) {
+      const roomCode = String(code).trim();
+      const players = {};
+      if (hostUid && hostProfile) {
+        players[hostUid] = {
+          uid: hostUid,
+          name: hostProfile.name,
+          avatar: hostProfile.avatar,
+          score: 0,
+          draftDelta: 0,
+          hand: [],
+          cardsPlayedCount: 0
+        };
+      }
+      return {
+        id: roomCode,
+        hostUid: hostUid || 'system_999999',
+        bet: { nhi: Number(nhi) || 5, nhat: Number(nhat) || 10 },
+        status: 'waiting',
+        hasHadWhiteWin: false,
+        turnUid: hostUid || null,
+        lastPlay: null,
+        passedUids: [],
+        finishedOrder: [],
+        whiteWinDeclarations: {},
+        exposedCards: {},
+        logs: [`Khởi tạo phòng ${roomCode} (Nhì ${Number(nhi) || 5}K • Nhất ${Number(nhat) || 10}K)`],
+        players
+      };
+    }
+
+    function ensureDefaultTestRoom() {
+      const testRoom = buildRoomObject(DEFAULT_TEST_ROOM_ID, null, 5, 10, null);
+      if (!localRooms[DEFAULT_TEST_ROOM_ID]) {
+        localRooms[DEFAULT_TEST_ROOM_ID] = JSON.parse(JSON.stringify(testRoom));
+      }
+      if (db) {
+        const ref = db.ref('rooms/' + DEFAULT_TEST_ROOM_ID);
+        ref.once('value').then(snap => {
+          if (!snap.exists()) {
+            ref.set(testRoom).catch(() => {});
+          }
+        }).catch(() => {});
+      }
+    }
 
     function initLobby() {
       document.getElementById('lobby-name').innerText = myProfile.name;
       document.getElementById('lobby-avatar').innerText = myProfile.avatar;
       document.getElementById('lobby-mascot').innerText = myProfile.avatar;
+      ensureDefaultTestRoom();
     }
 
     let toastTimer = null;
@@ -1288,7 +1327,11 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
     }
 
     function openCreateModal() { openModal('modal-create'); }
-    function openJoinModal() { openModal('modal-join'); }
+    function openJoinModal() {
+      const inp = document.getElementById('input-room-id');
+      if (inp && !inp.value.trim()) inp.value = DEFAULT_TEST_ROOM_ID;
+      openModal('modal-join');
+    }
     function openRulesModal() { openModal('modal-rules'); }
 
     function selectBetPreset(nhi, nhat, el) {
@@ -1496,7 +1539,6 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
       const sorted = sortCards(cards, true);
       const n = sorted.length;
 
-      // 1 lá: Lẻ hoặc Heo
       if (n === 1) {
         return {
           type: 'single',
@@ -1507,14 +1549,12 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
         };
       }
 
-      // 2 lá: Đôi hoặc Đôi Heo
       if (n === 2 && sorted[0].rank === sorted[1].rank) {
         const isDoublePig = sorted[0].rank === 15;
         let pigPairPower = 0;
         if (isDoublePig) {
           const redCount = sorted.filter(c => c.color === 'red').length;
           const hasHeart = sorted.some(c => c.suit === 'heart');
-          // 2 đen = 1 | Rô+Đen = 2 | Cơ+Đen = 3 | 2 đỏ (Cơ+Rô) = 4
           if (redCount === 2) pigPairPower = 4;
           else if (redCount === 1 && hasHeart) pigPairPower = 3;
           else if (redCount === 1) pigPairPower = 2;
@@ -1529,7 +1569,6 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
         };
       }
 
-      // 3 lá: Sám cô hoặc Ba Heo
       if (n === 3 && sorted[0].rank === sorted[1].rank && sorted[1].rank === sorted[2].rank) {
         return {
           type: 'triple',
@@ -1539,12 +1578,10 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
         };
       }
 
-      // 4 lá: Tứ quý
       if (n === 4 && sorted[0].rank === sorted[3].rank) {
         return { type: 'four_kind', rank: sorted[0].rank, topVal: sorted[3].val, isChopCombo: true };
       }
 
-      // 6 lá: 3 đôi thông
       if (n === 6) {
         const runs3 = getConsecutivePairRuns(sorted, 3);
         if (runs3.length > 0 && runs3[0].length === 6) {
@@ -1552,7 +1589,6 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
         }
       }
 
-      // 8 lá: 4 đôi thông
       if (n === 8) {
         const runs4 = getConsecutivePairRuns(sorted, 4);
         if (runs4.length > 0 && runs4[0].length === 8) {
@@ -1560,7 +1596,6 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
         }
       }
 
-      // Sảnh (3 -> A)
       if (n >= 3) {
         const noTwo = sorted.every(c => c.rank < 15);
         const distinctRanks = [...new Set(sorted.map(c => c.rank))];
@@ -1582,13 +1617,11 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
       if (!newPlay) return false;
       if (!currentPlay) return true;
 
-      // 1 lá Heo lẻ: CHỈ chặt bằng 3 đôi thông, Tứ quý, 4 đôi thông (không đè heo lẻ)
       if (currentPlay.type === 'single' && currentPlay.isPig) {
         if (['doi_thong_3', 'four_kind', 'doi_thong_4'].includes(newPlay.type)) return true;
         return false;
       }
 
-      // Cặp Heo (Đôi Heo): Đè theo cấp đỏ/đen hoặc chặt bằng Tứ quý / 4 đôi thông
       if (currentPlay.type === 'pair' && currentPlay.isDoublePig) {
         if (newPlay.type === 'pair' && newPlay.isDoublePig) {
           return newPlay.pigPairPower > currentPlay.pigPairPower;
@@ -1597,7 +1630,6 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
         return false;
       }
 
-      // Đè hàng
       if (currentPlay.isChopCombo) {
         if (currentPlay.type === 'doi_thong_3') {
           if (newPlay.type === 'doi_thong_3') return newPlay.topVal > currentPlay.topVal;
@@ -1728,22 +1760,39 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
     let localRooms = {};
 
     function pushRoomState(nextState) {
+      if (!currentRoomId) return;
+      nextState.id = String(currentRoomId).trim();
       roomState = nextState;
-      if (db && currentRoomId) {
-        db.ref('rooms/' + currentRoomId).set(nextState);
-      } else if (currentRoomId) {
-        localRooms[currentRoomId] = JSON.parse(JSON.stringify(nextState));
+      if (db) {
+        db.ref('rooms/' + nextState.id).set(nextState).catch(err => {
+          console.error(err);
+          showToast('Lỗi ghi dữ liệu lên Firebase!');
+        });
+      } else {
+        localRooms[nextState.id] = JSON.parse(JSON.stringify(nextState));
         renderRoom(nextState);
       }
     }
 
     function subscribeRoom(id) {
-      currentRoomId = id;
+      const cleanId = String(id).trim();
+      if (roomRef) {
+        roomRef.off();
+        roomRef = null;
+      }
+      currentRoomId = cleanId;
       if (db) {
-        roomRef = db.ref('rooms/' + id);
+        roomRef = db.ref('rooms/' + cleanId);
         roomRef.on('value', snap => {
           const val = snap.val();
           if (!val) {
+            if (cleanId === DEFAULT_TEST_ROOM_ID) {
+              const freshTest = buildRoomObject(DEFAULT_TEST_ROOM_ID, myProfile.uid, 5, 10, myProfile);
+              roomState = freshTest;
+              db.ref('rooms/' + DEFAULT_TEST_ROOM_ID).set(freshTest);
+              renderRoom(freshTest);
+              return;
+            }
             showToast('Phòng không tồn tại hoặc đã đóng!');
             leaveRoom(true);
             return;
@@ -1752,8 +1801,11 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
           renderRoom(val);
         });
       } else {
-        if (!localRooms[id]) return showToast('Không tìm thấy phòng!');
-        roomState = localRooms[id];
+        if (!localRooms[cleanId] && cleanId === DEFAULT_TEST_ROOM_ID) {
+          localRooms[cleanId] = buildRoomObject(DEFAULT_TEST_ROOM_ID, myProfile.uid, 5, 10, myProfile);
+        }
+        if (!localRooms[cleanId]) return showToast('Không tìm thấy phòng!');
+        roomState = localRooms[cleanId];
         renderRoom(roomState);
       }
     }
@@ -1770,31 +1822,7 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
       }
 
       const code = String(Math.floor(100000 + Math.random() * 900000));
-      const initialRoom = {
-        id: code,
-        hostUid: myProfile.uid,
-        bet: { nhi, nhat },
-        status: 'waiting',
-        hasHadWhiteWin: false,
-        turnUid: myProfile.uid,
-        lastPlay: null,
-        passedUids: [],
-        finishedOrder: [],
-        whiteWinDeclarations: {},
-        exposedCards: {},
-        logs: [],
-        players: {
-          [myProfile.uid]: {
-            uid: myProfile.uid,
-            name: myProfile.name,
-            avatar: myProfile.avatar,
-            score: 0,
-            draftDelta: 0,
-            hand: [],
-            cardsPlayedCount: 0
-          }
-        }
-      };
+      const initialRoom = buildRoomObject(code, myProfile.uid, nhi, nhat, myProfile);
 
       closeModal('modal-create');
       if (db) {
@@ -1802,6 +1830,8 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
           showScreenGame();
           subscribeRoom(code);
           showToast('Tạo phòng thành công! Mã ID: ' + code);
+        }).catch(() => {
+          showToast('Không thể tạo phòng trên Firebase. Kiểm tra cấu hình/Rules!');
         });
       } else {
         localRooms[code] = initialRoom;
@@ -1812,55 +1842,104 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
     }
 
     function joinRoom() {
-      const code = document.getElementById('input-room-id').value.trim();
-      if (code.length !== 6) return showToast('Mã phòng gồm 6 chữ số!');
+      const code = String(document.getElementById('input-room-id').value || '').trim();
+      if (!/^\d{6}$/.test(code)) return showToast('Mã phòng gồm đúng 6 chữ số!');
 
-      const addSelfToRoom = (r) => {
-        if (!r) return showToast('Không tìm thấy phòng ' + code);
-        const playerCount = Object.keys(r.players || {}).length;
-        if (!r.players[myProfile.uid] && playerCount >= 4) {
-          return showToast('Phòng đã đủ 4 người chơi!');
-        }
-        if (!r.players[myProfile.uid]) {
-          r.players[myProfile.uid] = {
-            uid: myProfile.uid,
-            name: myProfile.name,
-            avatar: myProfile.avatar,
-            score: 0,
-            draftDelta: 0,
-            hand: [],
-            cardsPlayedCount: 0
-          };
-        }
-        closeModal('modal-join');
-        showScreenGame();
-        pushRoomState(r);
-        subscribeRoom(code);
+      const myPlayerObj = {
+        uid: myProfile.uid,
+        name: myProfile.name,
+        avatar: myProfile.avatar,
+        score: 0,
+        draftDelta: 0,
+        hand: [],
+        cardsPlayedCount: 0
       };
 
       if (db) {
-        db.ref('rooms/' + code).once('value').then(snap => addSelfToRoom(snap.val()));
+        const rRef = db.ref('rooms/' + code);
+        rRef.once('value').then(async snap => {
+          let targetRoom = snap.val();
+
+          if (!targetRoom) {
+            if (code === DEFAULT_TEST_ROOM_ID) {
+              targetRoom = buildRoomObject(DEFAULT_TEST_ROOM_ID, myProfile.uid, 5, 10, myProfile);
+              await rRef.set(targetRoom);
+            } else {
+              return showToast('Không tìm thấy phòng ' + code);
+            }
+          } else {
+            const players = targetRoom.players || {};
+            const playerCount = Object.keys(players).length;
+            if (!players[myProfile.uid] && playerCount >= 4) {
+              return showToast('Phòng đã đủ 4 người chơi!');
+            }
+
+            const updates = {};
+            if (!players[myProfile.uid]) {
+              updates['players/' + myProfile.uid] = myPlayerObj;
+            }
+            if (!targetRoom.hostUid || targetRoom.hostUid === 'system_999999' || !players[targetRoom.hostUid]) {
+              updates['hostUid'] = myProfile.uid;
+              updates['turnUid'] = myProfile.uid;
+            }
+            if (Object.keys(updates).length > 0) {
+              await rRef.update(updates);
+            }
+          }
+
+          closeModal('modal-join');
+          showScreenGame();
+          subscribeRoom(code);
+          showToast('Đã vào phòng ' + code + ' (' + myProfile.name + ')');
+        }).catch(err => {
+          console.error(err);
+          showToast('Lỗi kết nối Firebase khi vào phòng ' + code);
+        });
       } else {
-        addSelfToRoom(localRooms[code] ? JSON.parse(JSON.stringify(localRooms[code])) : null);
+        let targetRoom = localRooms[code] ? JSON.parse(JSON.stringify(localRooms[code])) : null;
+        if (!targetRoom && code === DEFAULT_TEST_ROOM_ID) {
+          targetRoom = buildRoomObject(DEFAULT_TEST_ROOM_ID, myProfile.uid, 5, 10, myProfile);
+        }
+        if (!targetRoom) return showToast('Không tìm thấy phòng ' + code);
+        targetRoom.players = targetRoom.players || {};
+        if (!targetRoom.players[myProfile.uid]) {
+          targetRoom.players[myProfile.uid] = myPlayerObj;
+        }
+        if (!targetRoom.hostUid || targetRoom.hostUid === 'system_999999' || !targetRoom.players[targetRoom.hostUid]) {
+          targetRoom.hostUid = myProfile.uid;
+          targetRoom.turnUid = myProfile.uid;
+        }
+        localRooms[code] = targetRoom;
+        closeModal('modal-join');
+        showScreenGame();
+        subscribeRoom(code);
       }
     }
 
     function leaveRoom(silent = false) {
+      const leavingId = currentRoomId;
       if (roomRef) {
         roomRef.off();
         roomRef = null;
       }
-      if (roomState && currentRoomId && roomState.players && roomState.players[myProfile.uid]) {
+      if (roomState && leavingId && roomState.players && roomState.players[myProfile.uid]) {
         const next = JSON.parse(JSON.stringify(roomState));
         delete next.players[myProfile.uid];
         if (Object.keys(next.players).length === 0) {
-          if (db) db.ref('rooms/' + currentRoomId).remove();
-          delete localRooms[currentRoomId];
+          if (leavingId === DEFAULT_TEST_ROOM_ID) {
+            const resetTest = buildRoomObject(DEFAULT_TEST_ROOM_ID, null, 5, 10, null);
+            if (db) db.ref('rooms/' + DEFAULT_TEST_ROOM_ID).set(resetTest).catch(() => {});
+            localRooms[DEFAULT_TEST_ROOM_ID] = JSON.parse(JSON.stringify(resetTest));
+          } else {
+            if (db) db.ref('rooms/' + leavingId).remove().catch(() => {});
+            delete localRooms[leavingId];
+          }
         } else {
           if (next.hostUid === myProfile.uid) {
             next.hostUid = Object.keys(next.players)[0];
           }
-          pushRoomState(next);
+          if (db) db.ref('rooms/' + leavingId).set(next).catch(() => {});
+          localRooms[leavingId] = JSON.parse(JSON.stringify(next));
         }
       }
       currentRoomId = null;
@@ -1898,26 +1977,28 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
       const handsMap = {};
       uids.forEach(u => handsMap[u] = []);
 
-      // Lột 1, 2 hoặc 3 lá đầu theo ngược chiều kim đồng hồ (chiều phải: +1, +2, +3)
       let peelCount = 0;
       if (mode === 'peel_1') peelCount = 1;
       if (mode === 'peel_2') peelCount = 2;
       if (mode === 'peel_3') peelCount = 3;
 
-      for (let i = 0; i < peelCount; i++) {
+      for (let i = 0; i < peelCount && deck.length > 0; i++) {
         const targetIdx = (dealerIdx + 1 + i) % n;
-        handsMap[uids[targetIdx]].push(deck.shift());
+        if (handsMap[uids[targetIdx]].length < 13) {
+          handsMap[uids[targetIdx]].push(deck.shift());
+        }
       }
 
-      // Chia bài từng lá bắt đầu từ NGƯỜI TỚI NHẤT (dealerIdx) theo ngược chiều kim đồng hồ (chiều phải: +step)
       let step = 0;
-      while (deck.length > 0 && !uids.every(u => handsMap[u].length >= 13)) {
+      let guard = 0;
+      while (deck.length > 0 && !uids.every(u => handsMap[u].length >= 13) && guard < 200) {
         const targetIdx = (dealerIdx + step) % n;
         const targetUid = uids[targetIdx];
         if (handsMap[targetUid].length < 13) {
           handsMap[targetUid].push(deck.shift());
         }
         step++;
+        guard++;
       }
 
       return handsMap;
@@ -2194,7 +2275,6 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
       };
       next.passedUids = [];
 
-      // Gắn Banner To + Âm thanh cho các bộ bài lớn
       let bigAlert = null;
       if (analysis.type === 'four_kind') {
         bigAlert = { title: `🔥 TỨ QUÝ ${rankLabel(analysis.rank)}!`, sub: `${myNext.name} tung hàng khủng`, sound: 'chop_combo' };
@@ -2324,7 +2404,6 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
         next.players[lastUid].draftDelta -= bet.nhat;
         next.logs.push(`Hạng 1 vs Bét: ${next.players[lastUid].name} chung ${next.players[firstUid].name} ${bet.nhat}K`);
 
-        // Show bài còn lại của người tới cuối & tính úng Heo/Hàng cho người về 3
         const lastHand = next.players[lastUid].hand || [];
         if (lastHand.length > 0) {
           next.exposedCards[lastUid] = lastHand;
@@ -2379,7 +2458,7 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
         showBigComboBanner(w.title, w.sub, 'white_win');
       }
 
-      document.getElementById('display-room-id').innerText = state.id;
+      document.getElementById('display-room-id').innerText = state.id || DEFAULT_TEST_ROOM_ID;
       document.getElementById('watermark-bet').innerText = `Mức cược: Nhì ${state.bet.nhi}K • Nhất ${state.bet.nhat}K`;
       document.getElementById('btn-host-summary').style.display = (state.hostUid === myProfile.uid) ? 'inline-block' : 'none';
 
@@ -2509,19 +2588,20 @@ localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
       const isMyTurn = state.status === 'playing' && state.turnUid === myProfile.uid;
 
       const btnStart = document.getElementById('btn-start-game');
-if (state.status === 'waiting' || state.status === 'round_end') {
-  btnStart.style.display = 'inline-block';
-  if (uids.length < 2) {
-    btnStart.innerText = `⏳ Đang chờ thêm người (${uids.length}/4)`;
-  } else if (canStartNext) {
-    btnStart.innerText = '🎲 Bắt Đầu Ván Mới';
-  } else {
-    const starterName = state.players[prevWinnerUid || state.hostUid]?.name || 'Chủ phòng';
-    btnStart.innerText = `⏳ Chờ ${starterName} bắt đầu...`;
-  }
-} else {
-  btnStart.style.display = 'none';
-}
+      if (state.status === 'waiting' || state.status === 'round_end') {
+        btnStart.style.display = 'inline-block';
+        if (uids.length < 2) {
+          btnStart.innerText = `⏳ Đang chờ thêm người (${uids.length}/4)`;
+        } else if (canStartNext) {
+          btnStart.innerText = '🎲 Bắt Đầu Ván Mới';
+        } else {
+          const starterName = state.players[prevWinnerUid || state.hostUid]?.name || 'Chủ phòng';
+          btnStart.innerText = `⏳ Chờ ${starterName} bắt đầu...`;
+        }
+      } else {
+        btnStart.style.display = 'none';
+      }
+
       document.getElementById('btn-play').style.display = (isMyTurn || whiteWinSelectMode) ? 'inline-block' : 'none';
       document.getElementById('btn-pass').style.display = (isMyTurn && state.lastPlay && state.lastPlay.uid !== myProfile.uid) ? 'inline-block' : 'none';
 
