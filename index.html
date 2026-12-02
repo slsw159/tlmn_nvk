@@ -322,7 +322,7 @@
 
     .table-watermark {
       position: absolute;
-      top: 40%;
+      top: 38%;
       left: 50%;
       transform: translate(-50%, -50%);
       text-align: center;
@@ -408,28 +408,27 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       z-index: 15;
     }
 
     .seat-top { top: 52px; left: 50%; transform: translateX(-50%); }
     .seat-left { top: 43%; left: 22px; transform: translateY(-50%); }
     .seat-right { top: 43%; right: 22px; transform: translateY(-50%); }
-    .seat-bottom { bottom: 14px; left: 22px; }
+    .seat-bottom { bottom: 12px; left: 22px; }
 
     .seat-card {
       position: relative;
-      background: rgba(15, 34, 68, 0.86);
+      background: rgba(15, 34, 68, 0.88);
       border: 2.5px solid rgba(255, 255, 255, 0.45);
-      border-radius: 18px;
-      padding: 8px 10px;
+      border-radius: 16px;
+      padding: 6px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      min-width: 86px;
-      max-width: 104px;
+      gap: 2px;
+      width: 82px;
       box-shadow: 0 6px 12px rgba(0, 0, 0, 0.32);
       transition: all 0.2s;
     }
@@ -441,24 +440,24 @@
     }
 
     .seat-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: linear-gradient(180deg, #FFD43B, #F59F00);
       border: 2px solid #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 22px;
       position: relative;
       flex-shrink: 0;
     }
 
     .host-crown {
       position: absolute;
-      top: -12px;
+      top: -11px;
       left: -8px;
-      font-size: 15px;
+      font-size: 14px;
       transform: rotate(-18deg);
     }
 
@@ -471,19 +470,19 @@
     }
 
     .seat-name {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      max-width: 86px;
+      max-width: 74px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .seat-score {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
       color: #FFE066;
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .seat-score.positive { color: #69DB7C; }
@@ -513,9 +512,9 @@
       right: -4px;
       background: var(--gold-grad);
       color: #5A2D00;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 900;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 8px;
       border: 1.5px solid #fff;
       z-index: 5;
@@ -523,14 +522,14 @@
 
     .pass-bubble {
       position: absolute;
-      bottom: -12px;
+      bottom: -11px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(0, 0, 0, 0.82);
       color: #CED4DA;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 9px;
       white-space: nowrap;
     }
@@ -539,7 +538,7 @@
       background: #1B3B6F;
       border: 2px solid #fff;
       border-radius: 10px;
-      padding: 2px 8px;
+      padding: 1px 7px;
       font-size: 11px;
       font-weight: 900;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
@@ -550,9 +549,9 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 2px;
-      max-width: 130px;
-      background: rgba(0, 0, 0, 0.62);
-      padding: 4px;
+      max-width: 112px;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 3px;
       border-radius: 8px;
       border: 1px solid #FFE066;
       margin-top: 2px;
@@ -561,8 +560,8 @@
     .mini-exposed-card {
       background: #fff;
       border-radius: 3px;
-      padding: 1px 4px;
-      font-size: 10px;
+      padding: 1px 3px;
+      font-size: 9px;
       font-weight: 900;
     }
 
@@ -572,17 +571,17 @@
     /* ==================== KHU VỰC GIỮA BÀN & KINH BÀI ==================== */
     .table-center {
       position: absolute;
-      top: 37%;
+      top: 34%;
       left: 50%;
       transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 120px;
+      min-height: 115px;
       z-index: 12;
-      width: 92%;
-      max-width: 560px;
+      width: 90%;
+      max-width: 540px;
       pointer-events: auto;
     }
 
@@ -592,20 +591,19 @@
       align-items: center;
     }
 
-    /* Bài đánh ra giữa bàn phóng to 1.5 lần (54x76 -> 81x114) */
     .played-cards-row .card {
-      width: 81px;
-      height: 114px;
-      margin-left: -30px;
+      width: 78px;
+      height: 110px;
+      margin-left: -28px;
       cursor: default;
-      padding: 7px 8px;
+      padding: 6px 8px;
       border-radius: 12px;
     }
 
     .played-cards-row .card:first-child { margin-left: 0; }
-    .played-cards-row .card .card-rank { font-size: 21px; }
-    .played-cards-row .card .card-suit-small { font-size: 16px; }
-    .played-cards-row .card .card-suit-big { font-size: 38px; }
+    .played-cards-row .card .card-rank { font-size: 20px; }
+    .played-cards-row .card .card-suit-small { font-size: 15px; }
+    .played-cards-row .card .card-suit-big { font-size: 36px; }
 
     .last-play-label {
       margin-top: 8px;
@@ -715,8 +713,8 @@
 
     .deck-card-back {
       position: absolute;
-      width: 84px;
-      height: 120px;
+      width: 81px;
+      height: 114px;
       border-radius: 10px;
       background: repeating-linear-gradient(45deg, #C92A2A, #C92A2A 6px, #A61E1E 6px, #A61E1E 12px);
       border: 2.5px solid #FFE066;
@@ -738,11 +736,11 @@
     /* ==================== NÚT HÀNH ĐỘNG & BÀI TRÊN TAY ==================== */
     .action-bar {
       position: absolute;
-      bottom: 164px;
+      bottom: 178px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 28px;
+      gap: 56px;
       z-index: 25;
       flex-wrap: wrap;
       justify-content: center;
@@ -777,33 +775,34 @@
       50% { transform: scale(1.06); }
     }
 
+    /* Dàn bài 13 lá nằm gọn từ rìa trong ô bản thân đến trước nút xếp bài */
     .my-hand-container {
       position: absolute;
-      bottom: 10px;
-      left: 53%;
-      transform: translateX(-50%);
+      bottom: 12px;
+      left: 112px;
+      right: 74px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      height: 154px;
+      height: 148px;
       z-index: 20;
     }
 
-    /* Lá bài trên tay phóng to 1.5 lần (66x94 -> 99x141) */
     .card {
-      width: 99px;
-      height: 141px;
+      width: 84px;
+      height: 120px;
       background: #FFFDF9;
-      border-radius: 14px;
+      border-radius: 12px;
       border: 2px solid #CED4DA;
       box-shadow: -2px 4px 10px rgba(0, 0, 0, 0.35);
-      margin-left: -46px;
+      margin-left: -45px;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 8px 9px;
+      padding: 6px 7px;
       cursor: pointer;
+      flex-shrink: 0;
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
@@ -821,18 +820,38 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 26px;
+      width: 24px;
       line-height: 1.05;
     }
 
-    .card-rank { font-size: 24px; font-weight: 900; }
-    .card-suit-small { font-size: 19px; }
+    .card-rank { font-size: 21px; font-weight: 900; }
+    .card-suit-small { font-size: 16px; }
     .card-suit-big {
       position: absolute;
-      bottom: 8px;
-      right: 11px;
-      font-size: 42px;
+      bottom: 6px;
+      right: 9px;
+      font-size: 36px;
       line-height: 1;
+    }
+
+    @media (max-width: 700px) {
+      .my-hand-container {
+        left: 106px;
+        right: 68px;
+        height: 132px;
+      }
+      .card {
+        width: 72px;
+        height: 103px;
+        margin-left: -40px;
+      }
+      .card-rank { font-size: 18px; }
+      .card-suit-small { font-size: 14px; }
+      .card-suit-big { font-size: 30px; }
+      .action-bar {
+        bottom: 156px;
+        gap: 44px;
+      }
     }
 
     .btn-sort-hand {
@@ -1214,11 +1233,11 @@
     <div class="modal-box" style="max-width:500px;">
       <div class="modal-title">📜 Luật & Tính Điểm Đã Áp Dụng</div>
       <div style="font-size:13px; line-height:1.55; color:#E7F5FF; margin-bottom:14px;">
-        • <b>Xếp hạng:</b> Nhất ăn Bét (cược Nhất), Nhì ăn Ba (cược Nhì). Người tới cuối lật ngửa bài; nếu úng Heo/Hàng thì người về 3 được hưởng.<br>
+        • <b>Xếp hạng:</b> Bàn 4 người: Nhất ăn Bét (Nhất), Nhì ăn Ba (Nhì). Bàn 3 người: Nhất ăn Nhất, Nhì ăn Nhì, chót chung cả 2 (Nhất + Nhì). Bàn 2 người: Nhất ăn Nhất. Người chót lật ngửa bài; nếu úng Heo/Hàng thì tính thêm.<br>
         • <b>Kinh bài:</b> Từ ván 2, người tới Nhất ván trước bấm bắt đầu và chọn người kinh bài (<i>Kinh 2 tụ, Kinh 3 tụ, Lột 1/2/3 lá</i>), sau đó chia từ người tới Nhất theo chiều phải.<br>
         • <b>Heo đè Heo & Chặt Hàng:</b> 1 Heo lớn hơn đè được 1 Heo nhỏ hơn nhưng không tính tiền; chỉ tính tiền khi Đôi Heo đè Đôi Heo (Đôi Heo đỏ đè Đôi Heo đen; Cơ+Đen đè Rô+Đen) hoặc chặt/đè bằng 3/4 đôi thông, Tứ quý.<br>
         • <b>Tới trắng:</b> 6 đôi, Tứ quý 2, Sảnh rồng (3→A + Heo), 5 đôi thông (xét thêm Heo các nhà không tới trắng). Ván đầu có thêm 3♠ trong Tứ quý 3 hoặc 3 đôi thông.<br>
-        • <b>Giết ngộp (Cóng):</b> Chung 2×Nhất + tiền thối Heo/Hàng. Ngộp ≥ 2 nhà lật bài; ngộp 2 nhà thì nhà còn lại chịu thêm 1×Nhì.
+        • <b>Giết ngộp (Cóng):</b> Chung 2×Nhất + tiền thối Heo/Hàng. Ngộp ≥ 2 nhà lật bài; ngộp 2 nhà ở bàn 4 người thì nhà còn lại chịu thêm 1×Nhì.
       </div>
       <div style="text-align:center;">
         <button class="btn-game btn-play" onclick="closeModal('modal-rules')">Đã Hiểu</button>
@@ -1302,6 +1321,7 @@
         lastPlay: null,
         passedUids: [],
         finishedOrder: [],
+        congUids: [],
         whiteWinDeclarations: {},
         exposedCards: {},
         logs: [`Khởi tạo phòng ${roomCode} (Nhì ${Number(nhi) || 5}K • Nhất ${Number(nhat) || 10}K)`],
@@ -2127,6 +2147,7 @@
         next.cutterUid = null;
         next.lastPlay = null;
         next.passedUids = [];
+        next.congUids = [];
         next.exposedCards = {};
         next.whiteWinDeclarations = {};
         pushRoomState(next);
@@ -2183,6 +2204,7 @@
       next.status = 'playing';
       next.turnUid = firstTurnUid;
       next.finishedOrder = [];
+      next.congUids = [];
       next.passedUids = [];
       next.exposedCards = {};
       next.pendingDeck = null;
@@ -2270,6 +2292,7 @@
       const next = JSON.parse(JSON.stringify(roomState));
       next.finishedOrder = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
       next.passedUids = Array.isArray(next.passedUids) ? next.passedUids : [];
+      next.congUids = Array.isArray(next.congUids) ? next.congUids : [];
       const myNext = next.players[myProfile.uid];
 
       if (whiteWinSelectMode) {
@@ -2320,9 +2343,7 @@
       let newChainPot = 0;
       const newChainOwner = myProfile.uid;
 
-      // Chỉ tính tiền khi:
-      // 1. Chặt/đè bằng 3/4 đôi thông hoặc Tứ quý
-      // 2. Đôi Heo đè Đôi Heo (1 lá Heo đè 1 lá Heo KHÔNG tính tiền)
+      // Chỉ tính tiền khi Đôi Heo đè Đôi Heo hoặc chặt/đè bằng hàng (3/4 đôi thông, Tứ quý)
       if (next.lastPlay && next.lastPlay.uid !== myProfile.uid && next.lastPlay.analysis) {
         const prev = next.lastPlay;
         const prevAna = prev.analysis;
@@ -2414,10 +2435,11 @@
           const ngopUids = others.filter(u => (next.players[u].cardsPlayedCount || 0) === 0);
 
           if (ngopUids.length > 0) {
+            next.congUids = ngopUids;
             next.exposedCards = next.exposedCards || {};
             if (ngopUids.length >= 2) {
               ngopUids.forEach(nUid => {
-                next.exposedCards[nUid] = next.players[nUid].hand;
+                next.exposedCards[nUid] = next.players[nUid].hand || [];
               });
             }
 
@@ -2429,7 +2451,8 @@
               next.logs.push(`Giết ngộp: ${next.players[nUid].name} chung ${myNext.name} ${ngopAmt}K`);
             });
 
-            if (ngopUids.length === 2) {
+            // Chỉ bàn đủ 4 người ngộp 2 nhà mới xét thêm 1 cây Nhì cho nhà còn lại
+            if (allUids.length === 4 && ngopUids.length === 2) {
               const thirdUid = others.find(u => !ngopUids.includes(u));
               if (thirdUid) {
                 const nhiAmt = next.bet.nhi;
@@ -2547,43 +2570,62 @@
     function settleRankAndFinishRound(next) {
       const order = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
       const bet = next.bet;
+      const playerCount = order.length;
       next.logs = next.logs || [];
       next.exposedCards = next.exposedCards || {};
 
-      if (order.length >= 2) {
+      if (playerCount >= 2) {
         const firstUid = order[0];
-        const lastUid = order[order.length - 1];
-        next.players[firstUid].draftDelta += bet.nhat;
-        next.players[lastUid].draftDelta -= bet.nhat;
-        next.logs.push(`Hạng 1 vs Bét: ${next.players[lastUid].name} chung ${next.players[firstUid].name} ${bet.nhat}K`);
+        const lastUid = order[playerCount - 1];
 
-        const lastHand = next.players[lastUid].hand || [];
-        if (lastHand.length > 0) {
-          next.exposedCards[lastUid] = lastHand;
-          const penaltyObj = calcPenaltyLeftover(lastHand, bet);
-          if (penaltyObj.total > 0) {
-            const thirdPlaceUid = order.length >= 4 ? order[2] : (order.length === 3 ? order[1] : firstUid);
-            next.players[lastUid].draftDelta -= penaltyObj.total;
-            next.players[thirdPlaceUid].draftDelta += penaltyObj.total;
-            next.logs.push(`Úng bài cuối (${penaltyObj.reasons.join(', ')}): ${next.players[lastUid].name} chung ${next.players[thirdPlaceUid].name} ${penaltyObj.total}K`);
+        if (playerCount === 3) {
+          // 3 người: Nhất ăn Nhất, Nhì ăn Nhì, người chót chung cả 2 (Nhất + Nhì)
+          const secondUid = order[1];
+          const totalLastPay = bet.nhat + bet.nhi;
+          next.players[firstUid].draftDelta += bet.nhat;
+          next.players[secondUid].draftDelta += bet.nhi;
+          next.players[lastUid].draftDelta -= totalLastPay;
+          next.logs.push(`Bàn 3 người: ${next.players[firstUid].name} ăn Nhất (+${bet.nhat}K), ${next.players[secondUid].name} ăn Nhì (+${bet.nhi}K), ${next.players[lastUid].name} chung ${totalLastPay}K`);
+        } else {
+          // Bàn 2 người hoặc >= 4 người: Nhất ăn Bét (Nhất)
+          next.players[firstUid].draftDelta += bet.nhat;
+          next.players[lastUid].draftDelta -= bet.nhat;
+          next.logs.push(`Hạng 1 vs Bét: ${next.players[lastUid].name} chung ${next.players[firstUid].name} ${bet.nhat}K`);
+
+          if (playerCount >= 4) {
+            const secondUid = order[1];
+            const thirdUid = order[2];
+            next.players[secondUid].draftDelta += bet.nhi;
+            next.players[thirdUid].draftDelta -= bet.nhi;
+            next.logs.push(`Hạng 2 vs Ba: ${next.players[thirdUid].name} chung ${next.players[secondUid].name} ${bet.nhi}K`);
           }
         }
-      }
 
-      if (order.length >= 4) {
-        const secondUid = order[1];
-        const thirdUid = order[2];
-        next.players[secondUid].draftDelta += bet.nhi;
-        next.players[thirdUid].draftDelta -= bet.nhi;
-        next.logs.push(`Hạng 2 vs Ba: ${next.players[thirdUid].name} chung ${next.players[secondUid].name} ${bet.nhi}K`);
+        const lastHand = next.players[lastUid].hand || [];
+        next.exposedCards[lastUid] = lastHand;
+        if (lastHand.length > 0) {
+          const penaltyObj = calcPenaltyLeftover(lastHand, bet);
+          if (penaltyObj.total > 0) {
+            const receiverUid = playerCount >= 4 ? order[2] : firstUid;
+            next.players[lastUid].draftDelta -= penaltyObj.total;
+            next.players[receiverUid].draftDelta += penaltyObj.total;
+            next.logs.push(`Úng bài cuối (${penaltyObj.reasons.join(', ')}): ${next.players[lastUid].name} chung ${next.players[receiverUid].name} ${penaltyObj.total}K`);
+          }
+        }
       }
 
       finalizeRoundScores(next, 'Kết thúc ván');
     }
 
     function clearRoundCardsOnFinish(next) {
+      const order = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
+      const congSet = new Set(Array.isArray(next.congUids) ? next.congUids : []);
+      const lastUid = order.length > 0 ? order[order.length - 1] : null;
+
       Object.keys(next.players || {}).forEach(uid => {
-        next.players[uid].hand = [];
+        if (uid === lastUid || congSet.has(uid)) {
+          next.players[uid].hand = [];
+        }
       });
       next.lastPlay = null;
       next.passedUids = [];
@@ -2623,8 +2665,6 @@
 
       const isHost = state.hostUid === myProfile.uid;
       const roundActive = isRoundActiveStatus(state.status);
-      const hasExposedAny = state.exposedCards && Object.keys(state.exposedCards).some(u => (state.exposedCards[u] || []).length > 0);
-      const shouldHideTableCards = state.status === 'round_end' || hasExposedAny;
 
       document.getElementById('display-room-id').innerText = state.id || DEFAULT_TEST_ROOM_ID;
       document.getElementById('watermark-bet').innerText = `Mức cược: Nhì ${state.bet.nhi}K • Nhất ${state.bet.nhat}K`;
@@ -2647,6 +2687,8 @@
 
       const finishedArr = Array.isArray(state.finishedOrder) ? state.finishedOrder : [];
       const passedArr = Array.isArray(state.passedUids) ? state.passedUids : [];
+      const congSet = new Set(Array.isArray(state.congUids) ? state.congUids : []);
+      const lastFinishedUid = finishedArr.length > 0 ? finishedArr[finishedArr.length - 1] : null;
 
       [0, 1, 2, 3].forEach(seatPos => {
         const el = document.getElementById('seat-' + seatPos);
@@ -2746,7 +2788,7 @@
           playedRow.innerHTML = `<div class="cut-deck-panel"><h3>✂️ Đang chờ ${cutterName} kinh bài...</h3></div>`;
         }
         playInfo.style.display = 'none';
-      } else if (!shouldHideTableCards && state.lastPlay && state.lastPlay.cards && state.lastPlay.cards.length > 0) {
+      } else if (state.lastPlay && state.lastPlay.cards && state.lastPlay.cards.length > 0) {
         playedRow.innerHTML = state.lastPlay.cards.map(c => renderCardHtml(c, false)).join('');
         playInfo.style.display = 'block';
         playInfo.innerText = state.lastPlay.label || `${state.lastPlay.name} vừa đánh`;
@@ -2786,7 +2828,10 @@
       const myWhiteWins = state.status === 'playing' && me ? detectWhiteWins(me.hand, !state.hasHadWhiteWin) : [];
       document.getElementById('btn-white-win').style.display = myWhiteWins.length > 0 ? 'inline-block' : 'none';
 
-      renderMyHand(shouldHideTableCards ? [] : (me ? me.hand : []));
+      // Chỉ ẩn bài của bản thân khi đã về hoặc bị cóng hoặc ván kết thúc; người về trước vẫn giữ bài đánh cuối ở giữa bàn
+      const meFinishedOrCong = finishedArr.includes(myProfile.uid) || congSet.has(myProfile.uid) || myProfile.uid === lastFinishedUid;
+      const handToShow = (state.status !== 'playing' || meFinishedOrCong) ? [] : (me ? me.hand : []);
+      renderMyHand(handToShow);
     }
 
     function renderCardHtml(card, isInteractive) {
