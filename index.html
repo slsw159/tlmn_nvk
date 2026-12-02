@@ -322,7 +322,7 @@
 
     .table-watermark {
       position: absolute;
-      top: 43%;
+      top: 40%;
       left: 50%;
       transform: translate(-50%, -50%);
       text-align: center;
@@ -402,31 +402,35 @@
     .btn-mini.dark { background: var(--dark-grad); }
     .btn-mini.disabled-btn { opacity: 0.48; }
 
-    /* ==================== 4 VỊ TRÍ NGƯỜI CHƠI ==================== */
+    /* ==================== 4 VỊ TRÍ NGƯỜI CHƠI (DỰNG DỌC: AVATAR -> TÊN -> SỐ TIỀN) ==================== */
     .player-seat {
       position: absolute;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
       z-index: 15;
     }
 
     .seat-top { top: 52px; left: 50%; transform: translateX(-50%); }
-    .seat-left { top: 44%; left: 24px; transform: translateY(-50%); flex-direction: column; }
-    .seat-right { top: 44%; right: 24px; transform: translateY(-50%); flex-direction: column; }
-    .seat-bottom { bottom: 10px; left: 24px; }
+    .seat-left { top: 43%; left: 22px; transform: translateY(-50%); }
+    .seat-right { top: 43%; right: 22px; transform: translateY(-50%); }
+    .seat-bottom { bottom: 14px; left: 22px; }
 
     .seat-card {
       position: relative;
-      background: rgba(15, 34, 68, 0.84);
+      background: rgba(15, 34, 68, 0.86);
       border: 2.5px solid rgba(255, 255, 255, 0.45);
       border-radius: 18px;
-      padding: 6px 12px 6px 6px;
+      padding: 8px 10px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
-      min-width: 128px;
-      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      justify-content: center;
+      gap: 3px;
+      min-width: 86px;
+      max-width: 104px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.32);
       transition: all 0.2s;
     }
 
@@ -437,15 +441,15 @@
     }
 
     .seat-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
       background: linear-gradient(180deg, #FFD43B, #F59F00);
       border: 2px solid #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 25px;
+      font-size: 24px;
       position: relative;
       flex-shrink: 0;
     }
@@ -453,29 +457,33 @@
     .host-crown {
       position: absolute;
       top: -12px;
-      left: -6px;
-      font-size: 16px;
+      left: -8px;
+      font-size: 15px;
       transform: rotate(-18deg);
     }
 
     .seat-meta {
       display: flex;
       flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
     }
 
     .seat-name {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
-      max-width: 82px;
+      max-width: 86px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .seat-score {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       color: #FFE066;
+      line-height: 1.2;
     }
 
     .seat-score.positive { color: #69DB7C; }
@@ -483,13 +491,13 @@
 
     .draft-badge {
       position: absolute;
-      top: -12px;
-      left: -8px;
+      top: -11px;
+      left: -6px;
       color: #fff;
       border: 1.5px solid #fff;
       border-radius: 8px;
-      padding: 1px 6px;
-      font-size: 11px;
+      padding: 1px 5px;
+      font-size: 10px;
       font-weight: 900;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
       z-index: 5;
@@ -502,27 +510,28 @@
     .rank-tag {
       position: absolute;
       top: -10px;
-      right: 6px;
+      right: -4px;
       background: var(--gold-grad);
       color: #5A2D00;
       font-size: 10px;
       font-weight: 900;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 8px;
       border: 1.5px solid #fff;
+      z-index: 5;
     }
 
     .pass-bubble {
       position: absolute;
-      bottom: -14px;
+      bottom: -12px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       color: #CED4DA;
       font-size: 10px;
       font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 10px;
+      padding: 1px 7px;
+      border-radius: 9px;
       white-space: nowrap;
     }
 
@@ -530,8 +539,8 @@
       background: #1B3B6F;
       border: 2px solid #fff;
       border-radius: 10px;
-      padding: 3px 8px;
-      font-size: 12px;
+      padding: 2px 8px;
+      font-size: 11px;
       font-weight: 900;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
     }
@@ -539,12 +548,14 @@
     .exposed-cards-box {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 2px;
-      max-width: 150px;
-      background: rgba(0, 0, 0, 0.58);
+      max-width: 130px;
+      background: rgba(0, 0, 0, 0.62);
       padding: 4px;
       border-radius: 8px;
       border: 1px solid #FFE066;
+      margin-top: 2px;
     }
 
     .mini-exposed-card {
@@ -561,17 +572,17 @@
     /* ==================== KHU VỰC GIỮA BÀN & KINH BÀI ==================== */
     .table-center {
       position: absolute;
-      top: 41%;
+      top: 37%;
       left: 50%;
       transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 110px;
+      min-height: 120px;
       z-index: 12;
       width: 92%;
-      max-width: 520px;
+      max-width: 560px;
       pointer-events: auto;
     }
 
@@ -581,14 +592,20 @@
       align-items: center;
     }
 
+    /* Bài đánh ra giữa bàn phóng to 1.5 lần (54x76 -> 81x114) */
     .played-cards-row .card {
-      width: 54px;
-      height: 76px;
-      margin-left: -20px;
+      width: 81px;
+      height: 114px;
+      margin-left: -30px;
       cursor: default;
+      padding: 7px 8px;
+      border-radius: 12px;
     }
 
     .played-cards-row .card:first-child { margin-left: 0; }
+    .played-cards-row .card .card-rank { font-size: 21px; }
+    .played-cards-row .card .card-suit-small { font-size: 16px; }
+    .played-cards-row .card .card-suit-big { font-size: 38px; }
 
     .last-play-label {
       margin-top: 8px;
@@ -698,9 +715,9 @@
 
     .deck-card-back {
       position: absolute;
-      width: 56px;
-      height: 80px;
-      border-radius: 8px;
+      width: 84px;
+      height: 120px;
+      border-radius: 10px;
       background: repeating-linear-gradient(45deg, #C92A2A, #C92A2A 6px, #A61E1E 6px, #A61E1E 12px);
       border: 2.5px solid #FFE066;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
@@ -721,11 +738,11 @@
     /* ==================== NÚT HÀNH ĐỘNG & BÀI TRÊN TAY ==================== */
     .action-bar {
       position: absolute;
-      bottom: 116px;
+      bottom: 164px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 10px;
+      gap: 28px;
       z-index: 25;
       flex-wrap: wrap;
       justify-content: center;
@@ -735,7 +752,7 @@
     .btn-game {
       border: 2.5px solid #fff;
       border-radius: 22px;
-      padding: 8px 20px;
+      padding: 8px 22px;
       font-family: var(--font-title);
       font-size: 14px;
       font-weight: 900;
@@ -763,28 +780,29 @@
     .my-hand-container {
       position: absolute;
       bottom: 10px;
-      left: 52%;
+      left: 53%;
       transform: translateX(-50%);
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      height: 104px;
+      height: 154px;
       z-index: 20;
     }
 
+    /* Lá bài trên tay phóng to 1.5 lần (66x94 -> 99x141) */
     .card {
-      width: 66px;
-      height: 94px;
+      width: 99px;
+      height: 141px;
       background: #FFFDF9;
-      border-radius: 10px;
-      border: 1.5px solid #CED4DA;
-      box-shadow: -2px 3px 8px rgba(0, 0, 0, 0.32);
-      margin-left: -32px;
+      border-radius: 14px;
+      border: 2px solid #CED4DA;
+      box-shadow: -2px 4px 10px rgba(0, 0, 0, 0.35);
+      margin-left: -46px;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 5px 6px;
+      padding: 8px 9px;
       cursor: pointer;
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
@@ -794,26 +812,26 @@
     .card.black { color: #212529; }
 
     .card.selected {
-      transform: translateY(-18px);
+      transform: translateY(-20px);
       border-color: #FFAE19;
-      box-shadow: 0 8px 16px rgba(255, 174, 25, 0.55);
+      box-shadow: 0 10px 18px rgba(255, 174, 25, 0.55);
     }
 
     .card-corner {
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 18px;
-      line-height: 1;
+      width: 26px;
+      line-height: 1.05;
     }
 
-    .card-rank { font-size: 16px; font-weight: 900; }
-    .card-suit-small { font-size: 13px; }
+    .card-rank { font-size: 24px; font-weight: 900; }
+    .card-suit-small { font-size: 19px; }
     .card-suit-big {
       position: absolute;
-      bottom: 6px;
-      right: 8px;
-      font-size: 28px;
+      bottom: 8px;
+      right: 11px;
+      font-size: 42px;
       line-height: 1;
     }
 
@@ -1198,7 +1216,7 @@
       <div style="font-size:13px; line-height:1.55; color:#E7F5FF; margin-bottom:14px;">
         • <b>Xếp hạng:</b> Nhất ăn Bét (cược Nhất), Nhì ăn Ba (cược Nhì). Người tới cuối lật ngửa bài; nếu úng Heo/Hàng thì người về 3 được hưởng.<br>
         • <b>Kinh bài:</b> Từ ván 2, người tới Nhất ván trước bấm bắt đầu và chọn người kinh bài (<i>Kinh 2 tụ, Kinh 3 tụ, Lột 1/2/3 lá</i>), sau đó chia từ người tới Nhất theo chiều phải.<br>
-        • <b>Đè Heo & Chặt Hàng:</b> 1 Heo lẻ không đè 1 Heo lẻ (chỉ chặt bằng 3/4 đôi thông, Tứ quý). Đôi Heo đỏ đè Đôi Heo đen; Cơ+Đen đè Rô+Đen. Tiền chặt ghi ở ô nháp tạm và chốt khi kết ván.<br>
+        • <b>Heo đè Heo & Chặt Hàng:</b> 1 Heo lớn hơn đè được 1 Heo nhỏ hơn nhưng không tính tiền; chỉ tính tiền khi Đôi Heo đè Đôi Heo (Đôi Heo đỏ đè Đôi Heo đen; Cơ+Đen đè Rô+Đen) hoặc chặt/đè bằng 3/4 đôi thông, Tứ quý.<br>
         • <b>Tới trắng:</b> 6 đôi, Tứ quý 2, Sảnh rồng (3→A + Heo), 5 đôi thông (xét thêm Heo các nhà không tới trắng). Ván đầu có thêm 3♠ trong Tứ quý 3 hoặc 3 đôi thông.<br>
         • <b>Giết ngộp (Cóng):</b> Chung 2×Nhất + tiền thối Heo/Hàng. Ngộp ≥ 2 nhà lật bài; ngộp 2 nhà thì nhà còn lại chịu thêm 1×Nhì.
       </div>
@@ -1437,9 +1455,9 @@
     function playCutAndDealAnimation() {
       const stage = document.getElementById('deck-anim-stage');
       stage.innerHTML = `
-        <div class="deck-card-back" style="transform:translateX(-18px);"></div>
+        <div class="deck-card-back" style="transform:translateX(-22px);"></div>
         <div class="deck-card-back anim-cutting"></div>
-        <div class="deck-card-back" style="transform:translateX(18px);"></div>
+        <div class="deck-card-back" style="transform:translateX(22px);"></div>
       `;
       stage.style.display = 'flex';
       playSoundEffect('cut_deck');
@@ -1641,11 +1659,16 @@
       if (!newPlay) return false;
       if (!currentPlay) return true;
 
+      // 1 lá Heo lẻ: 1 lá Heo lớn hơn đè được (không tính tiền), hoặc bị chặt bởi 3/4 đôi thông, Tứ quý
       if (currentPlay.type === 'single' && currentPlay.isPig) {
+        if (newPlay.type === 'single' && newPlay.isPig) {
+          return newPlay.topVal > currentPlay.topVal;
+        }
         if (['doi_thong_3', 'four_kind', 'doi_thong_4'].includes(newPlay.type)) return true;
         return false;
       }
 
+      // Đôi Heo: Đôi Heo lớn hơn đè được (có tính tiền), hoặc bị chặt bởi Tứ quý / 4 đôi thông
       if (currentPlay.type === 'pair' && currentPlay.isDoublePig) {
         if (newPlay.type === 'pair' && newPlay.isDoublePig) {
           return newPlay.pigPairPower > currentPlay.pigPairPower;
@@ -2161,6 +2184,7 @@
       next.turnUid = firstTurnUid;
       next.finishedOrder = [];
       next.passedUids = [];
+      next.exposedCards = {};
       next.pendingDeck = null;
       next.lastAnimTimestamp = Date.now();
       selectedCardIds.clear();
@@ -2296,6 +2320,9 @@
       let newChainPot = 0;
       const newChainOwner = myProfile.uid;
 
+      // Chỉ tính tiền khi:
+      // 1. Chặt/đè bằng 3/4 đôi thông hoặc Tứ quý
+      // 2. Đôi Heo đè Đôi Heo (1 lá Heo đè 1 lá Heo KHÔNG tính tiền)
       if (next.lastPlay && next.lastPlay.uid !== myProfile.uid && next.lastPlay.analysis) {
         const prev = next.lastPlay;
         const prevAna = prev.analysis;
@@ -2436,7 +2463,6 @@
         }
       }
 
-      // Người đã về vẫn được tính là 1 mốc trong vòng hiện tại; chuyển lượt tiếp theo theo đúng chiều
       next.turnUid = getNextActiveTurn(next, myProfile.uid);
       pushRoomState(next);
     }
@@ -2454,7 +2480,6 @@
       selectedCardIds.clear();
       whiteWinSelectMode = false;
 
-      // Nếu đang mở vòng mới (không có lastPlay, hoặc chính mình đánh cuối cùng và chưa về)
       if (!next.lastPlay || (next.lastPlay.uid === myProfile.uid && !finished.includes(myProfile.uid))) {
         const nextLeader = getNextActiveTurn(next, myProfile.uid);
         next.turnUid = nextLeader;
@@ -2473,7 +2498,6 @@
       const lastPlayUid = next.lastPlay.uid;
       const lastPlayFinished = finished.includes(lastPlayUid);
 
-      // Những người còn chơi (chưa về) và chưa bỏ lượt, trừ người đang giữ bài trên bàn (nếu người đó chưa về)
       const remainingToRespond = activeUnfinished.filter(u => {
         if (next.passedUids.includes(u)) return false;
         if (!lastPlayFinished && u === lastPlayUid) return false;
@@ -2481,9 +2505,6 @@
       });
 
       if (remainingToRespond.length === 0) {
-        // Không ai bắt lại:
-        // - Nếu người đánh cuối chưa về (vd: người này vừa bắt bài của người đã về) -> được đánh tiếp mở vòng mới
-        // - Nếu người đánh cuối đã về -> nhường quyền mở vòng cho người kế tiếp chưa về theo đúng chiều
         const leaderUid = !lastPlayFinished
           ? lastPlayUid
           : getNextActiveTurn(next, lastPlayUid);
@@ -2506,7 +2527,6 @@
       const passed = Array.isArray(state.passedUids) ? state.passedUids : [];
       const startIdx = Math.max(0, orderedUids.indexOf(fromUid));
 
-      // Tìm người tiếp theo theo đúng chiều bàn: chưa về và chưa bỏ lượt
       for (let step = 1; step <= orderedUids.length; step++) {
         const candidate = orderedUids[(startIdx + step) % orderedUids.length];
         if (!finished.includes(candidate) && !passed.includes(candidate)) {
@@ -2514,7 +2534,6 @@
         }
       }
 
-      // Dự phòng: nếu tất cả đều đã bỏ lượt, chọn người kế tiếp chưa về theo đúng chiều
       for (let step = 1; step <= orderedUids.length; step++) {
         const candidate = orderedUids[(startIdx + step) % orderedUids.length];
         if (!finished.includes(candidate)) {
@@ -2562,12 +2581,22 @@
       finalizeRoundScores(next, 'Kết thúc ván');
     }
 
+    function clearRoundCardsOnFinish(next) {
+      Object.keys(next.players || {}).forEach(uid => {
+        next.players[uid].hand = [];
+      });
+      next.lastPlay = null;
+      next.passedUids = [];
+      next.pendingDeck = null;
+    }
+
     function finalizeRoundScores(next, reasonLabel) {
       Object.keys(next.players).forEach(uid => {
         const p = next.players[uid];
         p.score = (p.score || 0) + (p.draftDelta || 0);
         p.draftDelta = 0;
       });
+      clearRoundCardsOnFinish(next);
       next.status = 'round_end';
       pushRoomState(next);
       showToast(`${reasonLabel} - Đã chốt điểm vào quỹ!`);
@@ -2594,6 +2623,8 @@
 
       const isHost = state.hostUid === myProfile.uid;
       const roundActive = isRoundActiveStatus(state.status);
+      const hasExposedAny = state.exposedCards && Object.keys(state.exposedCards).some(u => (state.exposedCards[u] || []).length > 0);
+      const shouldHideTableCards = state.status === 'round_end' || hasExposedAny;
 
       document.getElementById('display-room-id').innerText = state.id || DEFAULT_TEST_ROOM_ID;
       document.getElementById('watermark-bet').innerText = `Mức cược: Nhì ${state.bet.nhi}K • Nhất ${state.bet.nhat}K`;
@@ -2643,7 +2674,7 @@
           ? `<div class="exposed-cards-box">${exposed.map(c => `<span class="mini-exposed-card ${c.color}">${rankLabel(c.rank)}${c.sym}</span>`).join('')}</div>`
           : '';
 
-        const cardsCountBadge = seatPos !== 0
+        const cardsCountBadge = (seatPos !== 0 && roundActive)
           ? `<div class="cards-left-badge">${(p.hand || []).length} lá</div>`
           : '';
 
@@ -2715,7 +2746,7 @@
           playedRow.innerHTML = `<div class="cut-deck-panel"><h3>✂️ Đang chờ ${cutterName} kinh bài...</h3></div>`;
         }
         playInfo.style.display = 'none';
-      } else if (state.lastPlay && state.lastPlay.cards && state.lastPlay.cards.length > 0) {
+      } else if (!shouldHideTableCards && state.lastPlay && state.lastPlay.cards && state.lastPlay.cards.length > 0) {
         playedRow.innerHTML = state.lastPlay.cards.map(c => renderCardHtml(c, false)).join('');
         playInfo.style.display = 'block';
         playInfo.innerText = state.lastPlay.label || `${state.lastPlay.name} vừa đánh`;
@@ -2755,7 +2786,7 @@
       const myWhiteWins = state.status === 'playing' && me ? detectWhiteWins(me.hand, !state.hasHadWhiteWin) : [];
       document.getElementById('btn-white-win').style.display = myWhiteWins.length > 0 ? 'inline-block' : 'none';
 
-      renderMyHand(me ? me.hand : []);
+      renderMyHand(shouldHideTableCards ? [] : (me ? me.hand : []));
     }
 
     function renderCardHtml(card, isInteractive) {
@@ -2774,7 +2805,7 @@
 
     function renderMyHand(hand) {
       const container = document.getElementById('my-hand');
-      if (!hand || hand.length === 0 || roomState?.status === 'cutting' || roomState?.status === 'select_cutter') {
+      if (!hand || hand.length === 0 || roomState?.status !== 'playing') {
         container.innerHTML = '';
         return;
       }
