@@ -616,6 +616,14 @@
       text-align: center;
     }
 
+    .round-summary-trigger-wrap {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
     .cut-deck-panel {
       background: rgba(15, 29, 56, 0.95);
       border: 3px solid #FFE066;
@@ -1118,6 +1126,9 @@
     <div class="table-center">
       <div class="played-cards-row" id="center-played-cards"></div>
       <div class="last-play-label" id="center-play-info">Đang chờ đủ người vào phòng...</div>
+      <div class="round-summary-trigger-wrap" id="round-summary-trigger-wrap" style="display:none;">
+        <button class="btn-game btn-start" id="btn-open-round-summary" onclick="openRoundSummaryModal()">📊 Tổng Kết Ván</button>
+      </div>
     </div>
 
     <div class="action-bar" id="action-bar">
@@ -1193,6 +1204,37 @@
     </div>
   </div>
 
+  <!-- MODAL TỔNG KẾT TỪNG VÁN -->
+  <div class="modal-overlay" id="modal-round-summary">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-title">📊 Tổng Kết Ván Này</div>
+      <div class="summary-board">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Người Chơi</th>
+              <th>Thứ Hạng</th>
+              <th>Tiền Ván Này</th>
+            </tr>
+          </thead>
+          <tbody id="round-summary-tbody"></tbody>
+        </table>
+      </div>
+      <div id="round-summary-balance-check" style="text-align:center; font-size:12px; font-weight:800; margin-bottom:10px; color:#A5D8FF;">
+        Tổng cân bằng ván: 0K
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="btn-game btn-start" id="btn-round-edit-toggle" onclick="toggleEditRoundDelta()" style="display:none;">✏️ Sửa Tiền Ván</button>
+        <button class="btn-game btn-play" id="btn-round-save-delta" onclick="saveEditedRoundDelta()" style="display:none;">💾 Lưu Ván</button>
+        <button class="btn-game btn-pass" onclick="closeModal('modal-round-summary')">Đóng</button>
+      </div>
+      <div style="text-align:center; border-top:1px solid rgba(255,255,255,0.18); padding-top:12px;">
+        <button class="btn-game btn-play" id="btn-next-round-from-summary" onclick="advanceFromRoundSummary()">🎲 Bắt Đầu Ván Tiếp Theo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TỔNG KẾT CHUNG CUỘC -->
   <div class="modal-overlay" id="modal-summary">
     <div class="modal-box" style="max-width:500px;">
       <div class="modal-title">🏆 Bảng Tổng Kết Chung Cuộc</div>
@@ -1233,11 +1275,11 @@
     <div class="modal-box" style="max-width:500px;">
       <div class="modal-title">📜 Luật & Tính Điểm Đã Áp Dụng</div>
       <div style="font-size:13px; line-height:1.55; color:#E7F5FF; margin-bottom:14px;">
-        • <b>Xếp hạng:</b> Bàn 4 người: Nhất ăn Bét (Nhất), Nhì ăn Ba (Nhì). Bàn 3 người: Nhất ăn Nhất, Nhì ăn Nhì, chót chung cả 2 (Nhất + Nhì). Bàn 2 người: Nhất ăn Nhất. Người chót lật ngửa bài; nếu úng Heo/Hàng thì tính thêm.<br>
+        • <b>Xếp hạng & Cược:</b> Bàn 4 người: Nhất ăn Bét (Nhất), Nhì ăn Ba (Nhì). Bàn 3 người: Nhất ăn Nhất, Nhì ăn Nhì, chót chung cả 2 (Nhất + Nhì). Bàn dưới 4 người (2 người): Nhất ăn Nhất; giết ngộp hay bị thua không chịu thêm tiền tới 3.<br>
+        • <b>Tổng kết từng ván:</b> Sau khi ván kết thúc, người tới Nhất mở nút <b>Tổng Kết Ván</b> ngay dưới bài đánh cuối. Host có thể sửa bằng icon bút ✏️ nếu có lỗi, sau đó bấm <b>Bắt Đầu Ván Tiếp Theo</b> để cập nhật tiền tổng và chọn người kinh bài.<br>
         • <b>Kinh bài:</b> Từ ván 2, người tới Nhất ván trước bấm bắt đầu và chọn người kinh bài (<i>Kinh 2 tụ, Kinh 3 tụ, Lột 1/2/3 lá</i>), sau đó chia từ người tới Nhất theo chiều phải.<br>
-        • <b>Heo đè Heo & Chặt Hàng:</b> 1 Heo lớn hơn đè được 1 Heo nhỏ hơn nhưng không tính tiền; chỉ tính tiền khi Đôi Heo đè Đôi Heo (Đôi Heo đỏ đè Đôi Heo đen; Cơ+Đen đè Rô+Đen) hoặc chặt/đè bằng 3/4 đôi thông, Tứ quý.<br>
-        • <b>Tới trắng:</b> 6 đôi, Tứ quý 2, Sảnh rồng (3→A + Heo), 5 đôi thông (xét thêm Heo các nhà không tới trắng). Ván đầu có thêm 3♠ trong Tứ quý 3 hoặc 3 đôi thông.<br>
-        • <b>Giết ngộp (Cóng):</b> Chung 2×Nhất + tiền thối Heo/Hàng. Ngộp ≥ 2 nhà lật bài; ngộp 2 nhà ở bàn 4 người thì nhà còn lại chịu thêm 1×Nhì.
+        • <b>Heo đè Heo & Chặt Hàng:</b> 1 Heo lớn hơn đè được 1 Heo nhỏ hơn nhưng không tính tiền; chỉ tính tiền khi Đôi Heo đè Đôi Heo hoặc chặt/đè bằng 3/4 đôi thông, Tứ quý.<br>
+        • <b>Tới trắng & Giết ngộp:</b> Tới trắng 6 đôi, Tứ quý 2, Sảnh rồng (3→A + Heo), 5 đôi thông (xét thêm Heo các nhà khác); ván đầu có thêm 3♠ trong Tứ quý 3 hoặc 3 đôi thông. Ngộp chung 2×Nhất + thối; ngộp ≥ 2 nhà lật bài; ngộp 2 nhà ở bàn 4 người nhà còn lại chịu thêm 1×Nhì.
       </div>
       <div style="text-align:center;">
         <button class="btn-game btn-play" onclick="closeModal('modal-rules')">Đã Hiểu</button>
@@ -1281,7 +1323,7 @@
     let selectedBet = { nhi: 5, nhat: 10, isCustom: false };
 
     function isRoundActiveStatus(status) {
-      return status === 'playing' || status === 'select_cutter' || status === 'cutting';
+      return status === 'playing' || status === 'select_cutter' || status === 'cutting' || status === 'round_summary';
     }
 
     function getOrderedPlayerUids(state) {
@@ -1319,6 +1361,7 @@
         hasHadWhiteWin: false,
         turnUid: hostUid || null,
         lastPlay: null,
+        finalWinningPlay: null,
         passedUids: [],
         finishedOrder: [],
         congUids: [],
@@ -1679,7 +1722,6 @@
       if (!newPlay) return false;
       if (!currentPlay) return true;
 
-      // 1 lá Heo lẻ: 1 lá Heo lớn hơn đè được (không tính tiền), hoặc bị chặt bởi 3/4 đôi thông, Tứ quý
       if (currentPlay.type === 'single' && currentPlay.isPig) {
         if (newPlay.type === 'single' && newPlay.isPig) {
           return newPlay.topVal > currentPlay.topVal;
@@ -1688,7 +1730,6 @@
         return false;
       }
 
-      // Đôi Heo: Đôi Heo lớn hơn đè được (có tính tiền), hoặc bị chặt bởi Tứ quý / 4 đôi thông
       if (currentPlay.type === 'pair' && currentPlay.isDoublePig) {
         if (newPlay.type === 'pair' && newPlay.isDoublePig) {
           return newPlay.pigPairPower > currentPlay.pigPairPower;
@@ -2073,6 +2114,7 @@
       document.getElementById('screen-game').style.display = 'block';
     }
 
+    // ==================== KINH BÀI & CHIA BÀI ====================
     function applyDeckCutOrPeel(shuffledDeck, mode, uids, dealerUid) {
       let deck = [...shuffledDeck];
       const n = uids.length;
@@ -2146,6 +2188,7 @@
         next.dealerUid = prevFirstUid;
         next.cutterUid = null;
         next.lastPlay = null;
+        next.finalWinningPlay = null;
         next.passedUids = [];
         next.congUids = [];
         next.exposedCards = {};
@@ -2207,6 +2250,7 @@
       next.congUids = [];
       next.passedUids = [];
       next.exposedCards = {};
+      next.finalWinningPlay = null;
       next.pendingDeck = null;
       next.lastAnimTimestamp = Date.now();
       selectedCardIds.clear();
@@ -2214,7 +2258,7 @@
       pushRoomState(next);
     }
 
-    // ==================== 4. TỚI TRẮNG, ĐÁNH BÀI, BỎ LƯỢT & KẾT TOÁN ====================
+    // ==================== TỚI TRẮNG, ĐÁNH BÀI, BỎ LƯỢT & TỔNG KẾT VÁN ====================
     function triggerWhiteWinMode() {
       const me = roomState?.players?.[myProfile.uid];
       if (!me) return;
@@ -2265,7 +2309,9 @@
         sub: winDetailText
       };
 
-      finalizeRoundScores(next, `Tới trắng: ${winnerUids.map(u => next.players[u].name).join(', ')}`);
+      next.finishedOrder = [...winnerUids, ...loserUids];
+      next.finalWinningPlay = next.lastPlay;
+      enterRoundSummaryPhase(next, `Tới trắng: ${winnerUids.map(u => next.players[u].name).join(', ')}`);
     }
 
     function toggleSelectCard(cardId) {
@@ -2343,7 +2389,6 @@
       let newChainPot = 0;
       const newChainOwner = myProfile.uid;
 
-      // Chỉ tính tiền khi Đôi Heo đè Đôi Heo hoặc chặt/đè bằng hàng (3/4 đôi thông, Tứ quý)
       if (next.lastPlay && next.lastPlay.uid !== myProfile.uid && next.lastPlay.analysis) {
         const prev = next.lastPlay;
         const prevAna = prev.analysis;
@@ -2429,6 +2474,7 @@
           next.finishedOrder.push(myProfile.uid);
         }
 
+        // Giết ngộp nếu tới Nhất đầu tiên
         if (next.finishedOrder.length === 1) {
           const allUids = getOrderedPlayerUids(next);
           const others = allUids.filter(u => u !== myProfile.uid);
@@ -2451,7 +2497,6 @@
               next.logs.push(`Giết ngộp: ${next.players[nUid].name} chung ${myNext.name} ${ngopAmt}K`);
             });
 
-            // Chỉ bàn đủ 4 người ngộp 2 nhà mới xét thêm 1 cây Nhì cho nhà còn lại
             if (allUids.length === 4 && ngopUids.length === 2) {
               const thirdUid = others.find(u => !ngopUids.includes(u));
               if (thirdUid) {
@@ -2465,7 +2510,8 @@
             const remainingAfterNgop = allUids.filter(u => !next.finishedOrder.includes(u));
             if (remainingAfterNgop.length <= 1) {
               if (remainingAfterNgop.length === 1) next.finishedOrder.push(remainingAfterNgop[0]);
-              settleRankAndFinishRound(next);
+              next.finalWinningPlay = next.lastPlay;
+              settleRankAndEnterSummary(next);
               return;
             }
 
@@ -2481,7 +2527,8 @@
         const remaining = getOrderedPlayerUids(next).filter(u => !next.finishedOrder.includes(u));
         if (remaining.length <= 1) {
           if (remaining.length === 1) next.finishedOrder.push(remaining[0]);
-          settleRankAndFinishRound(next);
+          next.finalWinningPlay = next.lastPlay;
+          settleRankAndEnterSummary(next);
           return;
         }
       }
@@ -2567,7 +2614,7 @@
       return fromUid;
     }
 
-    function settleRankAndFinishRound(next) {
+    function settleRankAndEnterSummary(next) {
       const order = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
       const bet = next.bet;
       const playerCount = order.length;
@@ -2587,7 +2634,7 @@
           next.players[lastUid].draftDelta -= totalLastPay;
           next.logs.push(`Bàn 3 người: ${next.players[firstUid].name} ăn Nhất (+${bet.nhat}K), ${next.players[secondUid].name} ăn Nhì (+${bet.nhi}K), ${next.players[lastUid].name} chung ${totalLastPay}K`);
         } else {
-          // Bàn 2 người hoặc >= 4 người: Nhất ăn Bét (Nhất)
+          // Bàn < 4 người (2 người) hoặc >= 4 người: Nhất ăn Bét (Nhất)
           next.players[firstUid].draftDelta += bet.nhat;
           next.players[lastUid].draftDelta -= bet.nhat;
           next.logs.push(`Hạng 1 vs Bét: ${next.players[lastUid].name} chung ${next.players[firstUid].name} ${bet.nhat}K`);
@@ -2601,6 +2648,7 @@
           }
         }
 
+        // Người về chót lật bài cạnh ô tên và chịu tiền thối nếu có
         const lastHand = next.players[lastUid].hand || [];
         next.exposedCards[lastUid] = lastHand;
         if (lastHand.length > 0) {
@@ -2614,10 +2662,10 @@
         }
       }
 
-      finalizeRoundScores(next, 'Kết thúc ván');
+      enterRoundSummaryPhase(next, 'Ván đấu kết thúc - Chờ tổng kết ván');
     }
 
-    function clearRoundCardsOnFinish(next) {
+    function enterRoundSummaryPhase(next, toastMsg) {
       const order = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
       const congSet = new Set(Array.isArray(next.congUids) ? next.congUids : []);
       const lastUid = order.length > 0 ? order[order.length - 1] : null;
@@ -2627,21 +2675,138 @@
           next.players[uid].hand = [];
         }
       });
+
       next.lastPlay = null;
       next.passedUids = [];
       next.pendingDeck = null;
+      next.status = 'round_summary';
+      pushRoomState(next);
+      showToast(toastMsg);
     }
 
-    function finalizeRoundScores(next, reasonLabel) {
-      Object.keys(next.players).forEach(uid => {
+    // ==================== 4. MODAL TỔNG KẾT VÁN & BẮT ĐẦU VÁN TIẾP THEO ====================
+    let isEditingRound = false;
+
+    function openRoundSummaryModal() {
+      if (!roomState || roomState.status !== 'round_summary') return;
+      const order = Array.isArray(roomState.finishedOrder) ? roomState.finishedOrder : [];
+      const firstUid = order[0];
+      if (firstUid !== myProfile.uid) {
+        return showToast('Chỉ người tới Nhất mới có thể mở Tổng Kết Ván!');
+      }
+
+      isEditingRound = false;
+      const isHost = roomState.hostUid === myProfile.uid;
+      document.getElementById('btn-round-edit-toggle').style.display = isHost ? 'inline-block' : 'none';
+      document.getElementById('btn-round-edit-toggle').innerText = '✏️ Sửa Tiền Ván';
+      document.getElementById('btn-round-save-delta').style.display = 'none';
+      renderRoundSummaryModal();
+      openModal('modal-round-summary');
+    }
+
+    function renderRoundSummaryModal() {
+      if (!roomState) return;
+      const order = Array.isArray(roomState.finishedOrder) ? roomState.finishedOrder : [];
+      const congSet = new Set(Array.isArray(roomState.congUids) ? roomState.congUids : []);
+      const uids = getOrderedPlayerUids(roomState);
+      const tbody = document.getElementById('round-summary-tbody');
+      let sumRound = 0;
+
+      tbody.innerHTML = uids.map(uid => {
+        const p = roomState.players[uid];
+        if (!p) return '';
+        const delta = Number(p.draftDelta || 0);
+        sumRound += delta;
+        const rankIdx = order.indexOf(uid);
+        let rankLabelText = rankIdx >= 0 ? `Hạng ${rankIdx + 1}` : 'Chưa về';
+        if (congSet.has(uid)) rankLabelText += ' (Cóng)';
+
+        const deltaCell = isEditingRound
+          ? `<input type="number" class="edit-round-input" data-uid="${uid}" value="${delta}" style="width:88px; padding:4px 6px; border-radius:8px; border:1.5px solid #2B4C7E; font-weight:900; text-align:center;" oninput="updateRoundBalanceCheck()" />`
+          : `<span style="color:${delta > 0 ? '#2E9E3B' : (delta < 0 ? '#D92626' : '#475569')};">${delta > 0 ? '+' + delta : delta}K</span>`;
+
+        return `
+          <tr>
+            <td>${p.avatar} ${p.name}</td>
+            <td>${rankLabelText}</td>
+            <td>${deltaCell}</td>
+          </tr>
+        `;
+      }).join('');
+
+      updateRoundBalanceCheck(sumRound);
+    }
+
+    function updateRoundBalanceCheck(forcedSum = null) {
+      let total = forcedSum;
+      if (total === null) {
+        total = 0;
+        document.querySelectorAll('.edit-round-input').forEach(inp => {
+          total += parseInt(inp.value || '0', 10) || 0;
+        });
+      }
+      const el = document.getElementById('round-summary-balance-check');
+      el.innerText = `⚖️ Tổng cân bằng ván: ${total > 0 ? '+' + total : total}K ${total === 0 ? '(Chuẩn cân bằng 0)' : '(Đang lệch tổng 0)'}`;
+      el.style.color = total === 0 ? '#69DB7C' : '#FFA8A8';
+    }
+
+    function toggleEditRoundDelta() {
+      if (!roomState || roomState.hostUid !== myProfile.uid) return;
+      isEditingRound = !isEditingRound;
+      document.getElementById('btn-round-edit-toggle').innerText = isEditingRound ? '❌ Hủy Sửa' : '✏️ Sửa Tiền Ván';
+      document.getElementById('btn-round-save-delta').style.display = isEditingRound ? 'inline-block' : 'none';
+      renderRoundSummaryModal();
+    }
+
+    function saveEditedRoundDelta() {
+      if (!roomState || roomState.hostUid !== myProfile.uid) return;
+      const next = JSON.parse(JSON.stringify(roomState));
+      document.querySelectorAll('.edit-round-input').forEach(inp => {
+        const uid = inp.dataset.uid;
+        if (next.players[uid]) {
+          next.players[uid].draftDelta = parseInt(inp.value || '0', 10) || 0;
+        }
+      });
+      next.logs = next.logs || [];
+      next.logs.push(`Host ${myProfile.name} đã điều chỉnh tiền ván này.`);
+      isEditingRound = false;
+      document.getElementById('btn-round-edit-toggle').innerText = '✏️ Sửa Tiền Ván';
+      document.getElementById('btn-round-save-delta').style.display = 'none';
+      pushRoomState(next);
+      renderRoundSummaryModal();
+      showToast('Đã lưu chỉnh sửa tiền ván!');
+    }
+
+    function advanceFromRoundSummary() {
+      if (!roomState || roomState.status !== 'round_summary') return;
+      const next = JSON.parse(JSON.stringify(roomState));
+
+      // Cộng tiền của ván này vào tổng tiền dưới tên từng người chơi
+      Object.keys(next.players || {}).forEach(uid => {
         const p = next.players[uid];
         p.score = (p.score || 0) + (p.draftDelta || 0);
         p.draftDelta = 0;
       });
-      clearRoundCardsOnFinish(next);
-      next.status = 'round_end';
+
+      const uids = getOrderedPlayerUids(next);
+      const prevFirstUid = (next.finishedOrder && next.finishedOrder.length > 0 && next.players[next.finishedOrder[0]])
+        ? next.finishedOrder[0]
+        : next.hostUid;
+
+      closeModal('modal-round-summary');
+      next.seatOrder = uids;
+      next.pendingDeck = createDeck();
+      next.dealerUid = prevFirstUid;
+      next.cutterUid = null;
+      next.lastPlay = null;
+      next.finalWinningPlay = null;
+      next.passedUids = [];
+      next.congUids = [];
+      next.exposedCards = {};
+      next.whiteWinDeclarations = {};
+      next.status = 'select_cutter';
       pushRoomState(next);
-      showToast(`${reasonLabel} - Đã chốt điểm vào quỹ!`);
+      showToast('Đã cập nhật tổng tiền! Bắt đầu chọn người kinh bài.');
     }
 
     // ==================== 5. RENDER GIAO DIỆN ====================
@@ -2708,7 +2873,7 @@
 
         const draftVal = p.draftDelta || 0;
         const draftBadge = draftVal !== 0
-          ? `<div class="draft-badge ${draftVal > 0 ? 'plus' : 'minus'}">Nháp ${draftVal > 0 ? '+' + draftVal : draftVal}K</div>`
+          ? `<div class="draft-badge ${draftVal > 0 ? 'plus' : 'minus'}">Ván ${draftVal > 0 ? '+' + draftVal : draftVal}K</div>`
           : '';
 
         const exposed = state.exposedCards?.[u];
@@ -2716,7 +2881,7 @@
           ? `<div class="exposed-cards-box">${exposed.map(c => `<span class="mini-exposed-card ${c.color}">${rankLabel(c.rank)}${c.sym}</span>`).join('')}</div>`
           : '';
 
-        const cardsCountBadge = (seatPos !== 0 && roundActive)
+        const cardsCountBadge = (seatPos !== 0 && state.status === 'playing')
           ? `<div class="cards-left-badge">${(p.hand || []).length} lá</div>`
           : '';
 
@@ -2741,8 +2906,11 @@
 
       const playedRow = document.getElementById('center-played-cards');
       const playInfo = document.getElementById('center-play-info');
+      const summaryWrap = document.getElementById('round-summary-trigger-wrap');
+      const btnOpenSummary = document.getElementById('btn-open-round-summary');
 
       if (state.status === 'select_cutter') {
+        summaryWrap.style.display = 'none';
         const dealerName = state.players[state.dealerUid]?.name || 'Người tới Nhất';
         const isDealer = state.dealerUid === myProfile.uid;
         const candidates = uids.filter(u => u !== state.dealerUid);
@@ -2766,6 +2934,7 @@
         }
         playInfo.style.display = 'none';
       } else if (state.status === 'cutting') {
+        summaryWrap.style.display = 'none';
         const cutterName = state.players[state.cutterUid]?.name || 'Người chơi';
         const dealerName = state.players[state.dealerUid]?.name || 'Người tới Nhất';
         const canCut = state.cutterUid === myProfile.uid;
@@ -2788,11 +2957,32 @@
           playedRow.innerHTML = `<div class="cut-deck-panel"><h3>✂️ Đang chờ ${cutterName} kinh bài...</h3></div>`;
         }
         playInfo.style.display = 'none';
+      } else if (state.status === 'round_summary') {
+        const finalPlay = state.finalWinningPlay;
+        playedRow.innerHTML = finalPlay && finalPlay.cards
+          ? finalPlay.cards.map(c => renderCardHtml(c, false)).join('')
+          : '';
+        playInfo.style.display = 'block';
+        playInfo.innerText = finalPlay
+          ? `Bài đánh cuối của ${finalPlay.name}`
+          : 'Ván đấu đã kết thúc';
+
+        const firstUid = finishedArr[0];
+        if (firstUid === myProfile.uid) {
+          summaryWrap.style.display = 'flex';
+          btnOpenSummary.style.display = 'inline-block';
+        } else {
+          summaryWrap.style.display = 'flex';
+          btnOpenSummary.style.display = 'none';
+          playInfo.innerText += ` • Chờ ${state.players[firstUid]?.name || 'người tới Nhất'} mở Tổng Kết Ván`;
+        }
       } else if (state.lastPlay && state.lastPlay.cards && state.lastPlay.cards.length > 0) {
+        summaryWrap.style.display = 'none';
         playedRow.innerHTML = state.lastPlay.cards.map(c => renderCardHtml(c, false)).join('');
         playInfo.style.display = 'block';
         playInfo.innerText = state.lastPlay.label || `${state.lastPlay.name} vừa đánh`;
       } else {
+        summaryWrap.style.display = 'none';
         playedRow.innerHTML = '';
         playInfo.style.display = 'block';
         playInfo.innerText = state.status === 'playing'
@@ -2800,22 +2990,17 @@
           : 'Nhấn "Bắt Đầu Ván Mới" để chia bài';
       }
 
-      const prevWinnerUid = (finishedArr.length > 0 && state.players[finishedArr[0]])
-        ? finishedArr[0]
-        : null;
-      const canStartNext = prevWinnerUid ? (prevWinnerUid === myProfile.uid) : (state.hostUid === myProfile.uid);
       const isMyTurn = state.status === 'playing' && state.turnUid === myProfile.uid;
-
       const btnStart = document.getElementById('btn-start-game');
-      if (state.status === 'waiting' || state.status === 'round_end') {
+
+      if (state.status === 'waiting') {
         btnStart.style.display = 'inline-block';
         if (uids.length < 2) {
           btnStart.innerText = `⏳ Đang chờ thêm người (${uids.length}/4)`;
-        } else if (canStartNext) {
+        } else if (isHost) {
           btnStart.innerText = '🎲 Bắt Đầu Ván Mới';
         } else {
-          const starterName = state.players[prevWinnerUid || state.hostUid]?.name || 'Chủ phòng';
-          btnStart.innerText = `⏳ Chờ ${starterName} bắt đầu...`;
+          btnStart.innerText = `⏳ Chờ ${state.players[state.hostUid]?.name || 'Chủ phòng'} bắt đầu...`;
         }
       } else {
         btnStart.style.display = 'none';
@@ -2828,7 +3013,7 @@
       const myWhiteWins = state.status === 'playing' && me ? detectWhiteWins(me.hand, !state.hasHadWhiteWin) : [];
       document.getElementById('btn-white-win').style.display = myWhiteWins.length > 0 ? 'inline-block' : 'none';
 
-      // Chỉ ẩn bài của bản thân khi đã về hoặc bị cóng hoặc ván kết thúc; người về trước vẫn giữ bài đánh cuối ở giữa bàn
+      // Chỉ ẩn bài bản thân khi đã về, bị cóng, về chót hoặc hết lượt đánh; bài người về vẫn giữ ở giữa bàn
       const meFinishedOrCong = finishedArr.includes(myProfile.uid) || congSet.has(myProfile.uid) || myProfile.uid === lastFinishedUid;
       const handToShow = (state.status !== 'playing' || meFinishedOrCong) ? [] : (me ? me.hand : []);
       renderMyHand(handToShow);
@@ -2858,7 +3043,7 @@
       container.innerHTML = sorted.map(c => renderCardHtml(c, true)).join('');
     }
 
-    // ==================== 6. BẢNG TỔNG KẾT & LỊCH SỬ ====================
+    // ==================== 6. BẢNG TỔNG KẾT CHUNG CUỘC & LỊCH SỬ ====================
     let isEditingSummary = false;
 
     function hostOpenFinalSummary() {
