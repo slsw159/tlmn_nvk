@@ -1234,11 +1234,13 @@ const firebaseConfig = {
       console.warn("Chưa gắn Firebase, chạy chế độ Test Offline trên Koder.");
     }
 
-    let myProfile = JSON.parse(localStorage.getItem('tlmn_profile') || 'null') || {
-      uid: 'u_' + Math.random().toString(36).substring(2, 9),
-      name: 'Người Chơi',
-      avatar: '🐱'
-    };
+   let myProfile = JSON.parse(localStorage.getItem('tlmn_profile') || 'null') || {};
+if (!myProfile.uid) {
+  myProfile.uid = 'u_' + Math.random().toString(36).substring(2, 9);
+}
+if (!myProfile.name) myProfile.name = 'Người Chơi';
+if (!myProfile.avatar) myProfile.avatar = '🐱';
+localStorage.setItem('tlmn_profile', JSON.stringify(myProfile));
 
     let selectedBet = { nhi: 5, nhat: 10, isCustom: false };
 
