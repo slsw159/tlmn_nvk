@@ -1247,6 +1247,17 @@
       return status === 'playing' || status === 'select_cutter' || status === 'cutting';
     }
 
+    function getOrderedPlayerUids(state) {
+      const players = state.players || {};
+      const allUids = Object.keys(players);
+      if (allUids.length === 0) return [];
+
+      const savedOrder = Array.isArray(state.seatOrder) ? state.seatOrder : [];
+      const validSaved = savedOrder.filter(uid => !!players[uid]);
+      const missingUids = allUids.filter(uid => !validSaved.includes(uid));
+      return [...validSaved, ...missingUids];
+    }
+
     function buildRoomObject(code, hostUid, nhi, nhat, hostProfile) {
       const roomCode = String(code).trim();
       const players = {};
@@ -1264,6 +1275,7 @@
       return {
         id: roomCode,
         hostUid: hostUid || 'system_999999',
+        seatOrder: hostUid ? [hostUid] : [],
         bet: { nhi: Number(nhi) || 5, nhat: Number(nhat) || 10 },
         status: 'waiting',
         closedByHost: false,
@@ -1898,6 +1910,14 @@
             if (!players[myProfile.uid]) {
               updates['players/' + myProfile.uid] = myPlayerObj;
             }
+
+            const currentOrder = Array.isArray(targetRoom.seatOrder)
+              ? targetRoom.seatOrder.filter(u => !!players[u])
+              : Object.keys(players);
+            if (!currentOrder.includes(myProfile.uid)) {
+              updates['seatOrder'] = [...currentOrder, myProfile.uid];
+            }
+
             if (!targetRoom.hostUid || targetRoom.hostUid === 'system_999999' || !players[targetRoom.hostUid]) {
               updates['hostUid'] = myProfile.uid;
               updates['turnUid'] = myProfile.uid;
@@ -1925,6 +1945,12 @@
         if (!targetRoom.players[myProfile.uid]) {
           targetRoom.players[myProfile.uid] = myPlayerObj;
         }
+        const currentOrder = Array.isArray(targetRoom.seatOrder)
+          ? targetRoom.seatOrder.filter(u => !!targetRoom.players[u])
+          : Object.keys(targetRoom.players);
+        if (!currentOrder.includes(myProfile.uid)) {
+          targetRoom.seatOrder = [...currentOrder, myProfile.uid];
+        }
         if (!targetRoom.hostUid || targetRoom.hostUid === 'system_999999' || !targetRoom.players[targetRoom.hostUid]) {
           targetRoom.hostUid = myProfile.uid;
           targetRoom.turnUid = myProfile.uid;
@@ -1947,7 +1973,10 @@
 
       if (snapshotState && leavingId && snapshotState.players && snapshotState.players[myProfile.uid]) {
         delete snapshotState.players[myProfile.uid];
-        const remainingUids = Object.keys(snapshotState.players);
+        if (Array.isArray(snapshotState.seatOrder)) {
+          snapshotState.seatOrder = snapshotState.seatOrder.filter(u => u !== myProfile.uid && !!snapshotState.players[u]);
+        }
+        const remainingUids = getOrderedPlayerUids(snapshotState);
 
         if (remainingUids.length === 0) {
           if (leavingId === DEFAULT_TEST_ROOM_ID) {
@@ -2052,7 +2081,7 @@
 
     function hostStartRound() {
       if (!roomState) return;
-      const uids = Object.keys(roomState.players || {});
+      const uids = getOrderedPlayerUids(roomState);
       if (uids.length < 2) return showToast('Cần ít nhất 2 người để bắt đầu ván!');
 
       const prevFirstUid = (roomState.finishedOrder && roomState.finishedOrder.length > 0 && roomState.players[roomState.finishedOrder[0]])
@@ -2065,6 +2094,7 @@
       }
 
       const next = JSON.parse(JSON.stringify(roomState));
+      next.seatOrder = uids;
       const shuffled = createDeck();
 
       if (prevFirstUid) {
@@ -2112,7 +2142,8 @@
     }
 
     function dealAndStartWithMode(next, shuffledDeck, mode, dealerUid, isFirstGameOfRoom) {
-      const uids = Object.keys(next.players || {});
+      const uids = getOrderedPlayerUids(next);
+      next.seatOrder = uids;
       const handsMap = applyDeckCutOrPeel(shuffledDeck, mode, uids, dealerUid);
 
       let firstTurnUid = dealerUid;
@@ -2152,7 +2183,7 @@
 
     function resolveWhiteWinRound(next) {
       const bet = next.bet;
-      const allUids = Object.keys(next.players);
+      const allUids = getOrderedPlayerUids(next);
       const decls = next.whiteWinDeclarations || {};
       const winnerUids = allUids.filter(u => !!decls[u]);
       const loserUids = allUids.filter(u => !decls[u]);
@@ -2240,7 +2271,7 @@
         whiteWinSelectMode = false;
         selectedCardIds.clear();
 
-        const others = Object.keys(next.players).filter(u => u !== myProfile.uid && !next.whiteWinDeclarations[u]);
+        const others = getOrderedPlayerUids(next).filter(u => u !== myProfile.uid && !next.whiteWinDeclarations[u]);
         const anyOtherCanWhiteWin = others.some(u => detectWhiteWins(next.players[u].hand, !next.hasHadWhiteWin).length > 0);
         if (!anyOtherCanWhiteWin) {
           resolveWhiteWinRound(next);
@@ -2344,165 +2375,155 @@
       if (bigAlert) {
         next.lastPlay.bigAlert = { ...bigAlert, id: Date.now() };
       }
-if (myNext.hand.length === 0) {
-  if (!next.finishedOrder.includes(myProfile.uid)) {
-    next.finishedOrder.push(myProfile.uid);
-  }
 
-  if (next.finishedOrder.length === 1) {
-    const allUids = getOrderedPlayerUids(next);
-    const others = allUids.filter(u => u !== myProfile.uid);
-    const ngopUids = others.filter(u => (next.players[u].cardsPlayedCount || 0) === 0);
+      if (myNext.hand.length === 0) {
+        if (!next.finishedOrder.includes(myProfile.uid)) {
+          next.finishedOrder.push(myProfile.uid);
+        }
 
-    if (ngopUids.length > 0) {
-      next.exposedCards = next.exposedCards || {};
-      if (ngopUids.length >= 2) {
-        ngopUids.forEach(nUid => {
-          next.exposedCards[nUid] = next.players[nUid].hand;
-        });
-      }
+        if (next.finishedOrder.length === 1) {
+          const allUids = getOrderedPlayerUids(next);
+          const others = allUids.filter(u => u !== myProfile.uid);
+          const ngopUids = others.filter(u => (next.players[u].cardsPlayedCount || 0) === 0);
 
-      ngopUids.forEach(nUid => {
-        const penaltyObj = calcPenaltyLeftover(next.players[nUid].hand, next.bet);
-        const ngopAmt = 2 * next.bet.nhat + penaltyObj.total;
-        next.players[nUid].draftDelta -= ngopAmt;
-        myNext.draftDelta += ngopAmt;
-        next.logs.push(`Giết ngộp: ${next.players[nUid].name} chung ${myNext.name} ${ngopAmt}K`);
-      });
+          if (ngopUids.length > 0) {
+            next.exposedCards = next.exposedCards || {};
+            if (ngopUids.length >= 2) {
+              ngopUids.forEach(nUid => {
+                next.exposedCards[nUid] = next.players[nUid].hand;
+              });
+            }
 
-      if (ngopUids.length === 2) {
-        const thirdUid = others.find(u => !ngopUids.includes(u));
-        if (thirdUid) {
-          const nhiAmt = next.bet.nhi;
-          next.players[thirdUid].draftDelta -= nhiAmt;
-          myNext.draftDelta += nhiAmt;
-          next.logs.push(`Ngộp 2 nhà: ${next.players[thirdUid].name} chịu thêm 1 cây Nhì (${nhiAmt}K) cho ${myNext.name}`);
+            ngopUids.forEach(nUid => {
+              const penaltyObj = calcPenaltyLeftover(next.players[nUid].hand, next.bet);
+              const ngopAmt = 2 * next.bet.nhat + penaltyObj.total;
+              next.players[nUid].draftDelta -= ngopAmt;
+              myNext.draftDelta += ngopAmt;
+              next.logs.push(`Giết ngộp: ${next.players[nUid].name} chung ${myNext.name} ${ngopAmt}K`);
+            });
+
+            if (ngopUids.length === 2) {
+              const thirdUid = others.find(u => !ngopUids.includes(u));
+              if (thirdUid) {
+                const nhiAmt = next.bet.nhi;
+                next.players[thirdUid].draftDelta -= nhiAmt;
+                myNext.draftDelta += nhiAmt;
+                next.logs.push(`Ngộp 2 nhà: ${next.players[thirdUid].name} chịu thêm 1 cây Nhì (${nhiAmt}K) cho ${myNext.name}`);
+              }
+            }
+
+            const remainingAfterNgop = allUids.filter(u => !next.finishedOrder.includes(u));
+            if (remainingAfterNgop.length <= 1) {
+              if (remainingAfterNgop.length === 1) next.finishedOrder.push(remainingAfterNgop[0]);
+              settleRankAndFinishRound(next);
+              return;
+            }
+
+            next.turnUid = getNextActiveTurn(next, myProfile.uid);
+            next.lastPlay = null;
+            next.passedUids = [];
+            pushRoomState(next);
+            showToast(`${myNext.name} giết ngộp ${ngopUids.length} nhà!`);
+            return;
+          }
+        }
+
+        const remaining = getOrderedPlayerUids(next).filter(u => !next.finishedOrder.includes(u));
+        if (remaining.length <= 1) {
+          if (remaining.length === 1) next.finishedOrder.push(remaining[0]);
+          settleRankAndFinishRound(next);
+          return;
         }
       }
 
-      const remainingAfterNgop = allUids.filter(u => !next.finishedOrder.includes(u));
-      if (remainingAfterNgop.length <= 1) {
-        if (remainingAfterNgop.length === 1) next.finishedOrder.push(remainingAfterNgop[0]);
-        settleRankAndFinishRound(next);
+      // Người đã về vẫn được tính là 1 mốc trong vòng hiện tại; chuyển lượt tiếp theo theo đúng chiều
+      next.turnUid = getNextActiveTurn(next, myProfile.uid);
+      pushRoomState(next);
+    }
+
+    function playerPass() {
+      if (!roomState || roomState.status !== 'playing') return;
+      if (roomState.turnUid !== myProfile.uid) {
+        return showToast('Chưa tới lượt của bạn!');
+      }
+
+      const next = JSON.parse(JSON.stringify(roomState));
+      const finished = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
+      next.finishedOrder = finished;
+      next.passedUids = Array.isArray(next.passedUids) ? next.passedUids : [];
+      selectedCardIds.clear();
+      whiteWinSelectMode = false;
+
+      // Nếu đang mở vòng mới (không có lastPlay, hoặc chính mình đánh cuối cùng và chưa về)
+      if (!next.lastPlay || (next.lastPlay.uid === myProfile.uid && !finished.includes(myProfile.uid))) {
+        const nextLeader = getNextActiveTurn(next, myProfile.uid);
+        next.turnUid = nextLeader;
+        next.lastPlay = null;
+        next.passedUids = [];
+        pushRoomState(next);
+        showToast('Bạn đã nhường lượt mở vòng!');
         return;
       }
 
-      next.turnUid = getNextActiveTurn(next, myProfile.uid);
-      next.lastPlay = null;
-      next.passedUids = [];
+      if (!next.passedUids.includes(myProfile.uid)) {
+        next.passedUids.push(myProfile.uid);
+      }
+
+      const activeUnfinished = getOrderedPlayerUids(next).filter(u => !finished.includes(u));
+      const lastPlayUid = next.lastPlay.uid;
+      const lastPlayFinished = finished.includes(lastPlayUid);
+
+      // Những người còn chơi (chưa về) và chưa bỏ lượt, trừ người đang giữ bài trên bàn (nếu người đó chưa về)
+      const remainingToRespond = activeUnfinished.filter(u => {
+        if (next.passedUids.includes(u)) return false;
+        if (!lastPlayFinished && u === lastPlayUid) return false;
+        return true;
+      });
+
+      if (remainingToRespond.length === 0) {
+        // Không ai bắt lại:
+        // - Nếu người đánh cuối chưa về (vd: người này vừa bắt bài của người đã về) -> được đánh tiếp mở vòng mới
+        // - Nếu người đánh cuối đã về -> nhường quyền mở vòng cho người kế tiếp chưa về theo đúng chiều
+        const leaderUid = !lastPlayFinished
+          ? lastPlayUid
+          : getNextActiveTurn(next, lastPlayUid);
+
+        next.turnUid = leaderUid;
+        next.lastPlay = null;
+        next.passedUids = [];
+      } else {
+        next.turnUid = getNextActiveTurn(next, myProfile.uid);
+      }
+
       pushRoomState(next);
-      showToast(`${myNext.name} giết ngộp ${ngopUids.length} nhà!`);
-      return;
     }
-  }
 
-  const remaining = getOrderedPlayerUids(next).filter(u => !next.finishedOrder.includes(u));
-  if (remaining.length <= 1) {
-    if (remaining.length === 1) next.finishedOrder.push(remaining[0]);
-    settleRankAndFinishRound(next);
-    return;
-  }
-}
+    function getNextActiveTurn(state, fromUid) {
+      const orderedUids = getOrderedPlayerUids(state);
+      if (orderedUids.length === 0) return null;
 
-// Người đã về vẫn được tính là 1 mốc trong vòng hiện tại; chuyển lượt tiếp theo theo đúng chiều
-next.turnUid = getNextActiveTurn(next, myProfile.uid);
-pushRoomState(next);
+      const finished = Array.isArray(state.finishedOrder) ? state.finishedOrder : [];
+      const passed = Array.isArray(state.passedUids) ? state.passedUids : [];
+      const startIdx = Math.max(0, orderedUids.indexOf(fromUid));
 
-    function playerPass() {
-  if (!roomState || roomState.status !== 'playing') return;
-  if (roomState.turnUid !== myProfile.uid) {
-    return showToast('Chưa tới lượt của bạn!');
-  }
+      // Tìm người tiếp theo theo đúng chiều bàn: chưa về và chưa bỏ lượt
+      for (let step = 1; step <= orderedUids.length; step++) {
+        const candidate = orderedUids[(startIdx + step) % orderedUids.length];
+        if (!finished.includes(candidate) && !passed.includes(candidate)) {
+          return candidate;
+        }
+      }
 
-  const next = JSON.parse(JSON.stringify(roomState));
-  const finished = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
-  next.finishedOrder = finished;
-  next.passedUids = Array.isArray(next.passedUids) ? next.passedUids : [];
-  selectedCardIds.clear();
-  whiteWinSelectMode = false;
+      // Dự phòng: nếu tất cả đều đã bỏ lượt, chọn người kế tiếp chưa về theo đúng chiều
+      for (let step = 1; step <= orderedUids.length; step++) {
+        const candidate = orderedUids[(startIdx + step) % orderedUids.length];
+        if (!finished.includes(candidate)) {
+          return candidate;
+        }
+      }
 
-  // Nếu đang mở vòng mới (không có lastPlay, hoặc chính mình đánh cuối cùng và chưa về)
-  if (!next.lastPlay || (next.lastPlay.uid === myProfile.uid && !finished.includes(myProfile.uid))) {
-    const nextLeader = getNextActiveTurn(next, myProfile.uid);
-    next.turnUid = nextLeader;
-    next.lastPlay = null;
-    next.passedUids = [];
-    pushRoomState(next);
-    showToast('Bạn đã nhường lượt mở vòng!');
-    return;
-  }
-
-  if (!next.passedUids.includes(myProfile.uid)) {
-    next.passedUids.push(myProfile.uid);
-  }
-
-  const activeUnfinished = getOrderedPlayerUids(next).filter(u => !finished.includes(u));
-  const lastPlayUid = next.lastPlay.uid;
-  const lastPlayFinished = finished.includes(lastPlayUid);
-
-  // Những người còn chơi (chưa về) và chưa bỏ lượt, trừ người đang giữ bài trên bàn (nếu người đó chưa về)
-  const remainingToRespond = activeUnfinished.filter(u => {
-    if (next.passedUids.includes(u)) return false;
-    if (!lastPlayFinished && u === lastPlayUid) return false;
-    return true;
-  });
-
-  if (remainingToRespond.length === 0) {
-    // Không ai bắt lại:
-    // - Nếu người đánh cuối chưa về (vd: người này vừa bắt bài của người đã về) -> được đánh tiếp mở vòng mới
-    // - Nếu người đánh cuối đã về -> nhường quyền mở vòng cho người kế tiếp chưa về theo đúng chiều
-    const leaderUid = !lastPlayFinished
-      ? lastPlayUid
-      : getNextActiveTurn(next, lastPlayUid);
-
-    next.turnUid = leaderUid;
-    next.lastPlay = null;
-    next.passedUids = [];
-  } else {
-    next.turnUid = getNextActiveTurn(next, myProfile.uid);
-  }
-
-  pushRoomState(next);
-}
-
-function getOrderedPlayerUids(state) {
-  const players = state.players || {};
-  const allUids = Object.keys(players);
-  if (allUids.length === 0) return [];
-
-  // Giữ thứ tự ghế cố định trên bàn qua seatOrder (đồng bộ qua Firebase)
-  const savedOrder = Array.isArray(state.seatOrder) ? state.seatOrder : [];
-  const validSaved = savedOrder.filter(uid => !!players[uid]);
-  const missingUids = allUids.filter(uid => !validSaved.includes(uid));
-  return [...validSaved, ...missingUids];
-}
-
-function getNextActiveTurn(state, fromUid) {
-  const orderedUids = getOrderedPlayerUids(state);
-  if (orderedUids.length === 0) return null;
-
-  const finished = Array.isArray(state.finishedOrder) ? state.finishedOrder : [];
-  const passed = Array.isArray(state.passedUids) ? state.passedUids : [];
-  const startIdx = Math.max(0, orderedUids.indexOf(fromUid));
-
-  // Tìm người tiếp theo theo đúng chiều bàn: chưa về và chưa bỏ lượt
-  for (let step = 1; step <= orderedUids.length; step++) {
-    const candidate = orderedUids[(startIdx + step) % orderedUids.length];
-    if (!finished.includes(candidate) && !passed.includes(candidate)) {
-      return candidate;
+      return fromUid;
     }
-  }
-
-  // Dự phòng: nếu tất cả đều đã bỏ lượt, chọn người kế tiếp chưa về theo đúng chiều
-  for (let step = 1; step <= orderedUids.length; step++) {
-    const candidate = orderedUids[(startIdx + step) % orderedUids.length];
-    if (!finished.includes(candidate)) {
-      return candidate;
-    }
-  }
-
-  return fromUid;
-}
 
     function settleRankAndFinishRound(next) {
       const order = Array.isArray(next.finishedOrder) ? next.finishedOrder : [];
@@ -2584,7 +2605,7 @@ function getNextActiveTurn(state, fromUid) {
       if (btnLeave) btnLeave.classList.toggle('disabled-btn', roundActive);
       if (btnCloseRoom) btnCloseRoom.classList.toggle('disabled-btn', roundActive);
 
-      const uids = Object.keys(state.players || {});
+      const uids = getOrderedPlayerUids(state);
       const myIdx = Math.max(0, uids.indexOf(myProfile.uid));
       const rotatedUids = [
         uids[myIdx],
