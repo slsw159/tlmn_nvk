@@ -2506,8 +2506,20 @@ const firebaseConfig = {
       const canStartNext = prevWinnerUid ? (prevWinnerUid === myProfile.uid) : (state.hostUid === myProfile.uid);
       const isMyTurn = state.status === 'playing' && state.turnUid === myProfile.uid;
 
-      document.getElementById('btn-start-game').style.display =
-        (canStartNext && (state.status === 'waiting' || state.status === 'round_end')) ? 'inline-block' : 'none';
+      const btnStart = document.getElementById('btn-start-game');
+if (state.status === 'waiting' || state.status === 'round_end') {
+  btnStart.style.display = 'inline-block';
+  if (uids.length < 2) {
+    btnStart.innerText = `⏳ Đang chờ thêm người (${uids.length}/4)`;
+  } else if (canStartNext) {
+    btnStart.innerText = '🎲 Bắt Đầu Ván Mới';
+  } else {
+    const starterName = state.players[prevWinnerUid || state.hostUid]?.name || 'Chủ phòng';
+    btnStart.innerText = `⏳ Chờ ${starterName} bắt đầu...`;
+  }
+} else {
+  btnStart.style.display = 'none';
+}
       document.getElementById('btn-play').style.display = (isMyTurn || whiteWinSelectMode) ? 'inline-block' : 'none';
       document.getElementById('btn-pass').style.display = (isMyTurn && state.lastPlay && state.lastPlay.uid !== myProfile.uid) ? 'inline-block' : 'none';
 
